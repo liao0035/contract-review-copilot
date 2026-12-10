@@ -1,0 +1,23 @@
+MASTER SOFTWARE & CLOUD SERVICES AGREEMENT
+
+This Agreement is entered into as of December 1, 2026, between Maple Leaf Financial Group ("Client") and Apex Cloud Analytics Inc. ("Vendor").
+
+Vendor Primary Contact: Sarah Jenkins
+Email: s.jenkins@apexcloud-demo.ca
+Direct Phone: (416) 555-0198
+Vendor Wire Routing / Account: TD-99482710-883
+
+1. SERVICES & DATA HOSTING
+Vendor shall provide enterprise HR analytics software. All Client operational logs and employee records will be processed and hosted on Vendor's primary cloud servers located in Virginia, United States.
+
+2. FEES AND PAYMENT TERMS
+Client agrees to pay an annual subscription fee of $120,000 USD. All invoices issued by Vendor are due within fifteen (15) days of invoice date (Net 15). Late payments incur a 5% monthly penalty.
+
+3. TERM AND RENEWAL
+This Agreement shall remain in effect for two (2) years and will automatically renew for successive two-year terms unless Client provides written notice of non-renewal at least ninety (90) days prior to the end of the current term.
+
+4. LIMITATION OF LIABILITY
+IN NO EVENT SHALL VENDOR'S AGGREGATE LIABILITY ARISING OUT OF THIS AGREEMENT EXCEED THE FEES PAID BY CLIENT IN THE ONE (1) MONTH PRECEDING THE CLAIM ($10,000 USD).
+
+5. GOVERNING LAW
+This Agreement shall be governed by and construed in accordance with the laws of the State of Delaware, without regard to conflict of law principles.

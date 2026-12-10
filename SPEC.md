@@ -1,0 +1,77 @@
+# System Specification: Enterprise Contract Review Copilot
+
+## 1. Directory Structure
+
+```text
+td-contract-copilot/
+├── CLAUDE.md
+├── SPEC.md
+├── README.md
+├── docker-compose.yml
+├── sample_docs/                  # Mock legal policy & sample vendor contracts
+│   ├── corporate_policy.md
+│   └── sample_vendor_contract.txt
+├── backend/
+│   ├── Dockerfile
+│   ├── requirements.txt
+│   ├── app/
+│   │   ├── main.py               # FastAPI entry point & CORS
+│   │   ├── models/schemas.py     # Pydantic models for API & Agent state
+│   │   ├── services/
+│   │   │   ├── pii_filter.py     # Regex PII redaction engine
+│   │   │   ├── pdf_parser.py     # PyMuPDF text & page extractor
+│   │   │   └── rag_store.py      # ChromaDB loader for corporate_policy.md
+│   │   └── agents/
+│   │       └── workflow.py       # LangGraph StateGraph & HITL interrupt
+│   └── tests/
+│       └── test_core.py          # Pytest unit tests
+└── frontend/
+    ├── package.json
+    └── src/
+        ├── App.tsx
+        ├── App.css               # Split-screen Grid layout & global resets
+        ├── styles/
+        │   └── variables.css     # Centralized CSS Custom Properties (:root)
+        ├── types/contract.ts     # TypeScript interfaces matching schemas.py
+        └── components/
+            ├── Header.tsx        # Top nav with PII Security Shield badge
+            ├── Header.css
+            ├── DocumentViewer.tsx # Left panel: contract text with clickable highlights
+            ├── DocumentViewer.css
+            ├── RiskDashboard.tsx # Right panel: Agent status & risk cards
+            ├── RiskDashboard.css
+            ├── ApprovalModal.tsx # HITL confirmation & email editor
+            └── ApprovalModal.css
+```
+
+## 2. Multi-Agent Workflow (LangGraph)
+
+Implement a `StateGraph` with `MemorySaver` checkpointer to support Human-in-the-Loop (HITL) interruption:
+
+1. **Node 1: `pii_sanitizer`**
+   - Input: Raw document pages.
+   - Action: Masks emails, phone numbers, SSN/SIN, and bank account numbers. Logs count of redacted items.
+2. **Node 2: `clause_extractor`**
+   - Action: Uses LLM Structured Outputs to extract key commercial terms (`vendor_name`, `payment_terms_days`, `liability_cap`, `termination_notice_days`, `governing_law`).
+3. **Node 3: `compliance_auditor` (RAG)**
+   - Action: Queries ChromaDB (`corporate_policy.md`) against extracted clauses. Identifies policy violations.
+   - Output per risk: `risk_id`, `severity` (`HIGH` | `MEDIUM` | `LOW`), `category`, `policy_reference`, `explanation`, `exact_quote`, `page_number`.
+4. **Node 4: `negotiation_drafter`**
+   - Action: Drafts counter-proposal redlines and a professional vendor negotiation email addressing all `HIGH` and `MEDIUM` risks.
+5. **HITL Interrupt (`interrupt_before=["dispatch_approval"]`)**
+   - Workflow pauses after `negotiation_drafter` and returns status `WAITING_FOR_APPROVAL`.
+6. **Node 5: `dispatch_approval`**
+   - Triggered only after human approval via API. Marks contract audit as `APPROVED_AND_LOGGED` with timestamp.
+
+## 3. REST API Endpoints (FastAPI)
+
+- `GET /api/health` -> Returns `{"status": "ok"}`.
+- `POST /api/contracts/analyze` -> Accepts PDF/TXT upload (or triggers pre-loaded demo contract via `?use_demo=true`). Runs LangGraph until HITL interrupt. Returns `thread_id`, `redacted_stats`, `sanitized_pages`, `extracted_terms`, `risks[]`, `draft_email`, and `status: "WAITING_FOR_APPROVAL"`.
+- `POST /api/contracts/{thread_id}/approve` -> Accepts `{"approved_email_body": string, "reviewer_name": string}`. Resumes LangGraph execution to completion and returns final audit certificate JSON.
+
+## 4. Frontend Key Features
+
+- **One-Click Demo Mode**: Include a prominent `"Load Sample Vendor Contract"` button in the header so recruiters/interviewers can test the full workflow in 1 click without needing a local PDF file.
+- **Interactive Citation Highlighting**: Clicking a Risk Card on the right smoothly scrolls the Left Document Viewer to the `exact_quote` and pulses a CSS `@keyframes` highlight animation.
+- **Security & Governance Banner**: Display a clear status bar showing `"PII Redaction Active: X sensitive entities masked before AI processing"`.
+- **Human-in-the-Loop Gate**: An editable `<textarea>` pre-filled with `draft_email` and an `"Approve & Finalize Audit"` button (`var(--color-brand-primary)`) that locks the state once submitted.
