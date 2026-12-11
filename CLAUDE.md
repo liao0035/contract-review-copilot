@@ -79,3 +79,4 @@ Strictly define and use CSS Custom Properties in `frontend/src/styles/variables.
 1. Always enter **Plan Mode** first when starting a new phase.
 2. Build in vertical slices: Backend PII + PDF Parser -> LangGraph Agents + ChromaDB -> FastAPI Endpoints -> React Split-Screen UI (with Vanilla CSS) -> Tests & Docker.
 3. Ask for confirmation before running destructive commands or installing heavy dependencies.
+4. Read `PROGRESS.md` before starting work. After finishing a phase or making a significant decision, update it (in Traditional Chinese).
