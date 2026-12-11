@@ -9,7 +9,11 @@ description = "Enterprise Contract & Procurement Review Copilot API"
 # Upper bound: ChromaDB's onnxruntime dependency ships no 3.15 wheels yet.
 requires-python = ">=3.11,<3.15"
 dependencies = [
+    "chromadb>=1.5,<2",
+    "langgraph>=1.3,<2",
+    "openai>=1.50",
     "pydantic>=2.7",
+    "pydantic-settings>=2",
     "pymupdf>=2.2,<3",
 ]
 

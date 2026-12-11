@@ -3,7 +3,26 @@
 AI-assisted compliance and risk review of vendor contracts, with PII redaction
 before any model call and a mandatory human approval gate.
 
-**Status:** Phase 1 complete (PDF/TXT parsing and PII redaction).
+**Status:** Phase 2 complete (agent workflow). Automated tests use a fake model;
+the sample contract was also checked manually against Gemini. Model output varies
+between runs. No API or UI yet.
+
+## Workflow
+
+```mermaid
+flowchart LR
+    U[PDF / TXT] --> I[Parse + redact PII]
+    I --> E[Clause extractor]
+    E --> A[Compliance auditor]
+    P[(Policies in ChromaDB)] --> A
+    A --> D[Negotiation drafter]
+    D --> H{{Human approval}}
+    H --> L[Audit record]
+```
+
+The model proposes findings; code verifies them. Quotes must exist in the
+contract, page numbers and severity are set by code, and unverifiable claims go
+to a separate "needs review" list that is never drafted into the email.
 
 ## Backend setup
 
@@ -15,6 +34,18 @@ python3.12 -m venv .venv
 .venv/bin/pip install -e ".[dev]"
 .venv/bin/pytest
 ```
+
+## Run a live review
+
+Copy `.env.example` to `.env` in `backend/`, add an API key, then:
+
+```bash
+.venv/bin/python -m scripts.run_demo
+```
+
+The default model is Gemini through its OpenAI-compatible endpoint. Content sent
+on Gemini's free tier may be used by Google to improve its products, so use only
+the fictitious sample documents. The first run downloads a local embedding model.
 
 ## PII boundary
 
@@ -32,3 +63,7 @@ Redaction is regex-based and is not a complete PII guarantee.
 - A value split across two pages is not detected.
 - Long numeric references can be over-redacted.
 - No OCR: scanned pages are rejected.
+- A "missing clause" finding cannot be verified by quotation; a reviewer must
+  confirm it.
+- A verified quote proves the text exists, not that the model read it correctly.
+- Review state is held in memory and is lost on restart.

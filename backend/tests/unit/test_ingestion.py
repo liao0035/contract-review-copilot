@@ -10,7 +10,8 @@ PII_VALUES = ["s.jenkins@apexcloud-demo.ca", "(416) 555-0198", "TD-99482710-883"
 
 def test_sample_contract_is_fully_sanitized(sample_contract):
     doc = ingest("sample_vendor_contract.txt", sample_contract)
-    text = "\n".join(page.text for page in doc.pages)
+    # Line wrapping is not significant (PDFs wrap mid-phrase all the time).
+    text = " ".join(" ".join(page.text for page in doc.pages).split())
 
     assert (doc.stats.email, doc.stats.phone, doc.stats.account) == (1, 1, 1)
     assert doc.stats.total == 3
