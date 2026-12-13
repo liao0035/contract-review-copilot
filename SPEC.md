@@ -65,6 +65,8 @@ Implement a `StateGraph` with `MemorySaver` checkpointer to support Human-in-the
 
 ## 3. REST API Endpoints (FastAPI)
 
+Every success response is wrapped as `{"data": ...}` and every failure as `{"error": {"message": "..."}}`. The fields listed below are the contents of `data`.
+
 - `GET /api/health` -> Returns `{"status": "ok"}`.
 - `POST /api/contracts/analyze` -> Accepts PDF/TXT upload (or triggers pre-loaded demo contract via `?use_demo=true`). Runs LangGraph until HITL interrupt. Returns `thread_id`, `redacted_stats`, `sanitized_pages`, `extracted_terms`, `risks[]`, `draft_email`, and `status: "WAITING_FOR_APPROVAL"`.
 - `POST /api/contracts/{thread_id}/approve` -> Accepts `{"approved_email_body": string, "reviewer_name": string}`. Resumes LangGraph execution to completion and returns final audit certificate JSON.

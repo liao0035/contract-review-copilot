@@ -10,15 +10,18 @@ description = "Enterprise Contract & Procurement Review Copilot API"
 requires-python = ">=3.11,<3.15"
 dependencies = [
     "chromadb>=1.5,<2",
+    "fastapi>=0.168,<1",
     "langgraph>=1.3,<2",
     "openai>=1.50",
     "pydantic>=2.7",
     "pydantic-settings>=2",
     "pymupdf>=2.2,<3",
+    "python-multipart>=0.0.34",
+    "uvicorn>=0.56",
 ]
 
 [project.optional-dependencies]
-dev = ["pytest>=8"]
+dev = ["httpx2>=2.18", "pytest>=8"]
 
 [tool.setuptools.packages.find]
 include = ["app*"]

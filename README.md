@@ -3,9 +3,9 @@
 AI-assisted compliance and risk review of vendor contracts, with PII redaction
 before any model call and a mandatory human approval gate.
 
-**Status:** Phase 2 complete (agent workflow). Automated tests use a fake model;
-the sample contract was also checked manually against Gemini. Model output varies
-between runs. No API or UI yet.
+**Status:** Phase 3 complete (REST API). Automated tests use a fake model; the
+sample contract was also checked manually against Gemini. Model output varies
+between runs. No UI yet.
 
 ## Workflow
 
@@ -46,6 +46,26 @@ Copy `.env.example` to `.env` in `backend/`, add an API key, then:
 The default model is Gemini through its OpenAI-compatible endpoint. Content sent
 on Gemini's free tier may be used by Google to improve its products, so use only
 the fictitious sample documents. The first run downloads a local embedding model.
+
+## Run the API
+
+With the same `.env` in place, from `backend/`:
+
+```bash
+.venv/bin/uvicorn app.main:app --reload
+```
+
+Interactive docs are served at `http://127.0.0.1:8000/docs`.
+
+| Endpoint | Input |
+|---|---|
+| `GET /api/health` | none |
+| `POST /api/contracts/analyze` | multipart `file` (PDF/TXT, 10 MiB max), or `?use_demo=true` |
+| `POST /api/contracts/{thread_id}/approve` | JSON `approved_email_body`, `reviewer_name` |
+
+Success is `{"data": ...}`; failure is `{"error": {"message": "..."}}`. Analysis
+waits for several model calls and can take around a minute. Run a single server
+process: pending reviews live in its memory.
 
 ## PII boundary
 

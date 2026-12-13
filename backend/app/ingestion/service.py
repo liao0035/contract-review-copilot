@@ -1,5 +1,6 @@
 """The single entry point from an uploaded file to LLM-safe text."""
 
+import threading
 from collections import Counter
 
 from app.domain.documents import Page, RedactionStats, SanitizedDocument
@@ -7,10 +8,14 @@ from app.ingestion.normalize import normalize_text
 from app.ingestion.parsers import parse_document
 from app.privacy.redactor import redact
 
+# PyMuPDF does not support multithreaded use, and the API parses in a thread pool.
+_parse_lock = threading.Lock()
+
 
 def ingest(filename: str, data: bytes) -> SanitizedDocument:
     """Parse, normalize and redact. Raises `IngestionError` on bad input."""
-    raw = parse_document(filename, data)
+    with _parse_lock:
+        raw = parse_document(filename, data)
 
     totals: Counter[str] = Counter()
     pages = []
