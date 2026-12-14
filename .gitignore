@@ -29,3 +29,6 @@ uploads/
 
 # Claude Code local settings
 .claude/settings.local.json
+
+# Personal daily work log
+WORKLOG.md
