@@ -28,20 +28,28 @@ contract-review-copilot/
 └── frontend/
     ├── package.json
     └── src/
-        ├── App.tsx
-        ├── App.css               # Split-screen Grid layout & global resets
+        ├── main.tsx
+        ├── App.tsx               # Session review list; shows one at a time
         ├── styles/
-        │   └── variables.css     # Centralized CSS Custom Properties (:root)
-        ├── types/contract.ts     # TypeScript interfaces matching schemas.py
-        └── components/
-            ├── Header.tsx        # Top nav with PII Security Shield badge
-            ├── Header.css
-            ├── DocumentViewer.tsx # Left panel: contract text with clickable highlights
-            ├── DocumentViewer.css
-            ├── RiskDashboard.tsx # Right panel: Agent status & risk cards
-            ├── RiskDashboard.css
-            ├── ApprovalModal.tsx # HITL confirmation & email editor
-            └── ApprovalModal.css
+        │   ├── variables.css     # Centralized CSS Custom Properties (:root)
+        │   └── global.css        # Resets & severity colours
+        ├── types/contract.ts     # TypeScript interfaces matching the API
+        ├── types/review.ts       # One entry of the in-memory review list
+        ├── util/
+        │   ├── api.ts            # fetch + {data}/{error} envelope
+        │   └── highlight.ts      # Page text -> highlight segments
+        ├── components/           # Each with a same-named .module.css
+        │   ├── Header.tsx        # Top nav with PII Security Shield badge
+        │   ├── ReviewDrawer.tsx  # Hamburger menu listing this session's reviews
+        │   ├── ReviewListItem.tsx # List row with delete button
+        │   ├── ConfirmDialog.tsx # Confirms deleting an unapproved review
+        │   ├── ReviewWorkspace.tsx # One review: progress, failure or split screen
+        │   ├── DocumentViewer.tsx # Left panel: contract with clickable highlights
+        │   ├── RiskDashboard.tsx # Right panel: status, terms, findings
+        │   ├── RiskCard.tsx
+        │   ├── AnalysisProgress.tsx # Waiting state
+        │   └── ApprovalPanel.tsx # HITL email editor, inline in the right panel
+        └── test/                 # Test setup & fixtures (tests sit beside code)
 ```
 
 ## 2. Multi-Agent Workflow (LangGraph)
@@ -76,4 +84,5 @@ Every success response is wrapped as `{"data": ...}` and every failure as `{"err
 - **One-Click Demo Mode**: Include a prominent `"Load Sample Vendor Contract"` button in the header so recruiters/interviewers can test the full workflow in 1 click without needing a local PDF file.
 - **Interactive Citation Highlighting**: Clicking a Risk Card on the right smoothly scrolls the Left Document Viewer to the `exact_quote` and pulses a CSS `@keyframes` highlight animation.
 - **Security & Governance Banner**: Display a clear status bar showing `"PII Redaction Active: X sensitive entities masked before AI processing"`.
+- **Review List**: A hamburger menu lists every review of the session with its status (analysing, awaiting approval, approved, failed). Only the selected review is shown; each keeps its unsaved edits. Held in memory only, so reloading the page clears it. A row is deleted with its button; unapproved reviews ask for confirmation.
 - **Human-in-the-Loop Gate**: An editable `<textarea>` pre-filled with `draft_email` and an `"Approve & Finalize Audit"` button (`var(--color-brand-primary)`) that locks the state once submitted.

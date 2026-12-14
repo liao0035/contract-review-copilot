@@ -1,0 +1,230 @@
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { describe, expect, it, vi } from "vitest";
+import App from "./App";
+import { jsonResponse, review } from "./test/fixtures";
+
+const certificate = {
+  thread_id: review.thread_id,
+  status: "APPROVED_AND_LOGGED",
+  reviewer_name: "Remi",
+  approved_email_body: "Dear vendor",
+  approved_at: "2026-12-14T10:00:00Z",
+  risk_count: 2,
+  redaction_count: 3,
+};
+
+/** Queues one fake response per request. */
+function stubApi(...responses: Response[]) {
+  const fetchMock = vi.fn();
+  responses.forEach((r) => fetchMock.mockResolvedValueOnce(r));
+  vi.stubGlobal("fetch", fetchMock);
+  return fetchMock;
+}
+
+async function loadSample() {
+  const user = userEvent.setup();
+  render(<App />);
+  await user.click(screen.getByRole("button", { name: /load sample/i }));
+  await screen.findByText(/3 sensitive entities masked/);
+  return user;
+}
+
+const approveButton = () =>
+  screen.getByRole("button", { name: /approve & finalize/i });
+
+describe("App", () => {
+  it("shows the findings for the sample contract", async () => {
+    const fetchMock = stubApi(jsonResponse({ data: review }));
+
+    await loadSample();
+
+    expect(fetchMock.mock.calls[0]![0]).toContain("?use_demo=true");
+    expect(screen.getByText("Risks (2)")).toBeInTheDocument();
+    expect(screen.getByText("Not stated in contract")).toBeInTheDocument();
+    expect(screen.getByLabelText("Negotiation email")).toHaveValue(
+      "Dear vendor",
+    );
+  });
+
+  it("pulses the quote when its risk card is clicked", async () => {
+    stubApi(jsonResponse({ data: review }));
+    const user = await loadSample();
+
+    await user.click(screen.getByRole("button", { name: "Governing Law" }));
+
+    const mark = document.querySelector("mark")!;
+    expect(mark).toHaveTextContent("laws of the State of Delaware");
+    await waitFor(() => expect(mark).toHaveAttribute("data-pulse"));
+  });
+
+  it("requires a reviewer name before approving", async () => {
+    const fetchMock = stubApi(jsonResponse({ data: review }));
+    const user = await loadSample();
+
+    await user.click(approveButton());
+
+    expect(screen.getByText("Enter your name to approve.")).toBeVisible();
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it("locks the review once approved", async () => {
+    stubApi(
+      jsonResponse({ data: review }),
+      jsonResponse({ data: certificate }),
+    );
+    const user = await loadSample();
+
+    await user.type(screen.getByLabelText("Reviewer name"), "Remi");
+    await user.click(approveButton());
+
+    await screen.findByText("Audit approved and logged");
+    expect(screen.getByLabelText("Negotiation email")).toHaveAttribute(
+      "readonly",
+    );
+    expect(
+      screen.queryByRole("button", { name: /approve/i }),
+    ).not.toBeInTheDocument();
+  });
+
+  it("keeps the edited email when approval fails", async () => {
+    stubApi(
+      jsonResponse({ data: review }),
+      jsonResponse({ error: { message: "Internal server error." } }, 500),
+    );
+    const user = await loadSample();
+    const email = screen.getByLabelText("Negotiation email");
+
+    await user.type(email, " - edited");
+    await user.type(screen.getByLabelText("Reviewer name"), "Remi");
+    await user.click(approveButton());
+
+    await screen.findByText("Internal server error.");
+    expect(email).toHaveValue("Dear vendor - edited");
+    expect(approveButton()).toBeEnabled();
+  });
+
+  const upload = (name: string) =>
+    fireEvent.change(screen.getByLabelText(/upload pdf/i), {
+      target: { files: [new File(["x"], name)] },
+    });
+
+  const openFromList = async (
+    user: ReturnType<typeof userEvent.setup>,
+    name: RegExp,
+  ) => {
+    await user.click(screen.getByRole("button", { name: /open review list/i }));
+    await user.click(screen.getByRole("button", { name }));
+  };
+
+  it("hides the previous review while a new file is analysed", async () => {
+    const fetchMock = stubApi(jsonResponse({ data: review }));
+    await loadSample();
+    fetchMock.mockReturnValueOnce(new Promise(() => {}));
+
+    upload("next.pdf");
+
+    expect(screen.getByText("Analysing: next.pdf")).toBeVisible();
+    expect(screen.getByText("Risks (2)")).not.toBeVisible();
+  });
+
+  it("lists a rejected file and keeps the previous edits", async () => {
+    const message = "The PDF is password protected. Remove the password.";
+    stubApi(
+      jsonResponse({ data: review }),
+      jsonResponse({ error: { message } }, 422),
+    );
+    const user = await loadSample();
+    const email = screen.getByLabelText("Negotiation email");
+    await user.type(email, " - edited");
+
+    upload("locked.pdf");
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(message);
+    expect(email).not.toBeVisible();
+
+    await openFromList(user, /^sample_vendor_contract/);
+
+    expect(email).toBeVisible();
+    expect(email).toHaveValue("Dear vendor - edited");
+  });
+
+  it("removes a failed entry and returns to the last review", async () => {
+    stubApi(jsonResponse({ data: review }));
+    const user = await loadSample();
+    upload("contract.docx");
+
+    await user.click(screen.getByRole("button", { name: "Remove from list" }));
+
+    expect(screen.getByText("Risks (2)")).toBeVisible();
+  });
+
+  it("marks an approved review in the list", async () => {
+    stubApi(
+      jsonResponse({ data: review }),
+      jsonResponse({ data: certificate }),
+    );
+    const user = await loadSample();
+    await user.type(screen.getByLabelText("Reviewer name"), "Remi");
+    await user.click(approveButton());
+    await screen.findByText("Audit approved and logged");
+
+    await user.click(screen.getByRole("button", { name: /open review list/i }));
+
+    expect(
+      screen.getByRole("button", { name: /^sample_vendor_contract/ }),
+    ).toHaveTextContent("Approved");
+  });
+
+  it("rejects an unsupported file without calling the API", () => {
+    const fetchMock = stubApi();
+    render(<App />);
+
+    // fireEvent skips the input's `accept` filter, as drag-and-drop would.
+    upload("contract.docx");
+
+    expect(screen.getByRole("alert")).toHaveTextContent("Only PDF and TXT");
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  const openList = (user: ReturnType<typeof userEvent.setup>) =>
+    user.click(screen.getByRole("button", { name: /open review list/i }));
+
+  const row = () =>
+    screen.getByRole("button", { name: /^sample_vendor_contract/ });
+
+  const deleteButton = () =>
+    screen.getByRole("button", { name: "Delete sample_vendor_contract.txt" });
+
+  it("asks before deleting a review that is not approved", async () => {
+    stubApi(jsonResponse({ data: review }));
+    const user = await loadSample();
+    await openList(user);
+
+    await user.click(deleteButton());
+    await user.click(screen.getByRole("button", { name: "Cancel" }));
+
+    expect(row()).toBeInTheDocument();
+
+    await user.click(deleteButton());
+    await user.click(screen.getByRole("button", { name: "Delete" }));
+
+    expect(screen.getByText("No contracts analysed yet.")).toBeInTheDocument();
+    expect(screen.queryByText("Risks (2)")).not.toBeInTheDocument();
+  });
+
+  it("deletes a failed entry without asking", async () => {
+    stubApi();
+    const user = userEvent.setup();
+    render(<App />);
+    upload("contract.docx");
+    await openList(user);
+
+    await user.click(
+      screen.getByRole("button", { name: "Delete contract.docx" }),
+    );
+
+    expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
+    expect(screen.getByText("No contracts analysed yet.")).toBeInTheDocument();
+  });
+});

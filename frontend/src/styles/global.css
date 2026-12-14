@@ -1,0 +1,51 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--bg-canvas);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  line-height: 1.5;
+}
+
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+
+button,
+input,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-brand-primary);
+  outline-offset: 2px;
+}
+
+/* Severity colours, shared by cards, badges and highlights. */
+[data-severity="HIGH"] {
+  --severity-bg: var(--risk-high-bg);
+  --severity-accent: var(--risk-high-text);
+  --severity-border: var(--risk-high-border);
+}
+
+[data-severity="MEDIUM"] {
+  --severity-bg: var(--risk-med-bg);
+  --severity-accent: var(--risk-med-text);
+  --severity-border: var(--risk-med-border);
+}
+
+[data-severity="LOW"] {
+  --severity-bg: var(--risk-low-bg);
+  --severity-accent: var(--risk-low-text);
+  --severity-border: var(--risk-low-border);
+}

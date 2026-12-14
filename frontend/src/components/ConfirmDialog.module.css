@@ -1,0 +1,46 @@
+.dialog {
+  inline-size: min(24rem, 90dvi);
+  padding: 1.25rem;
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
+
+  &::backdrop {
+    background: rgba(15, 23, 42, 0.4);
+  }
+}
+
+.title {
+  margin-block-end: 0.5rem;
+  font-size: 1rem;
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  margin-block-start: 1rem;
+}
+
+.cancel,
+.confirm {
+  padding: 0.5rem 0.875rem;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.cancel {
+  background: var(--bg-surface);
+}
+
+.confirm {
+  background: var(--risk-high-text);
+  border-color: var(--risk-high-text);
+  color: var(--bg-surface);
+}

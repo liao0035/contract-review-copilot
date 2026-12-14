@@ -1,0 +1,72 @@
+.workspace,
+.status {
+  display: flex;
+  flex-direction: column;
+
+  /* `display` above would otherwise override the hidden attribute. */
+  &[hidden] {
+    display: none;
+  }
+}
+
+.status {
+  gap: 1rem;
+  inline-size: min(40rem, 100%);
+  margin-inline: auto;
+  padding: 2rem 1rem;
+}
+
+.title {
+  font-size: 1rem;
+  overflow-wrap: anywhere;
+}
+
+.error {
+  padding: 1rem;
+  background: var(--risk-high-bg);
+  border: 1px solid var(--risk-high-text);
+  border-radius: var(--radius-md);
+}
+
+.remove {
+  align-self: start;
+  padding: 0.5rem 0.875rem;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+
+.banner {
+  padding: 0.5rem 1.5rem;
+  background: var(--color-brand-light);
+  border-block-end: 1px solid var(--border-subtle);
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
+}
+
+.panels {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+  padding: 1rem;
+}
+
+.empty {
+  color: var(--text-muted);
+}
+
+@media (width >= 60rem) {
+  .workspace {
+    flex: 1;
+    min-block-size: 0;
+  }
+
+  .panels {
+    flex: 1;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: minmax(0, 1fr);
+    min-block-size: 0;
+  }
+}

@@ -3,9 +3,9 @@
 AI-assisted compliance and risk review of vendor contracts, with PII redaction
 before any model call and a mandatory human approval gate.
 
-**Status:** Phase 3 complete (REST API). Automated tests use a fake model; the
+**Status:** Phase 4 complete (web UI). Automated tests use a fake model; the
 sample contract was also checked manually against Gemini. Model output varies
-between runs. No UI yet.
+between runs. Not deployed yet.
 
 ## Workflow
 
@@ -66,6 +66,21 @@ Interactive docs are served at `http://127.0.0.1:8000/docs`.
 Success is `{"data": ...}`; failure is `{"error": {"message": "..."}}`. Analysis
 waits for several model calls and can take around a minute. Run a single server
 process: pending reviews live in its memory.
+
+## Web UI
+
+Requires Node 20.19+ or 22.12+. With the API running, from `frontend/`:
+
+```bash
+npm install
+npm run dev     # http://localhost:5173
+npm test
+npm run build
+```
+
+Open it at `localhost`, not `127.0.0.1`: the API's CORS setting allows only that
+origin. Set `VITE_API_BASE_URL` (see `.env.example`) to use another API address;
+a production build needs it.
 
 ## PII boundary
 
