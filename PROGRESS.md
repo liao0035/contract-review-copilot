@@ -1,6 +1,6 @@
 # 開發進度
 
-最後更新：2026-12-13　｜　截止日：2026-12-16
+最後更新：2026-12-14　｜　截止日：2026-12-16
 
 每日工作紀錄請看 `WORKLOG.md`。
 
@@ -11,22 +11,21 @@
 | 1    | PDF/TXT 解析、個資遮罩、單元測試             | ✅ 完成   | `b48ccca` |
 | 2    | AI 審查流程（LangGraph + ChromaDB + Gemini） | ✅ 完成   | `6ea5aa5` |
 | 3    | API（FastAPI）                               | ✅ 完成   | `9e86fe6` |
-| 4    | 網頁介面（React + Vanilla CSS）              | ⬜ 下一步 |           |
-| 5    | Docker、部署、README 完稿                    | ⬜ 未開始 |           |
+| 4    | 網頁介面（React + Vanilla CSS）              | ✅ 完成   | `4b920f0` |
+| 5    | Docker、部署、README 完稿                    | ⬜ 下一步 |           |
 
-目前自動測試：108 個全部通過（使用假的 AI，不需金鑰、不花錢）。
+目前自動測試：後端 108 個、前端 19 個全部通過（使用假的 AI，不需金鑰、不花錢）。
 
 ## 下一步
 
-- [ ] `SPEC.md` 的改名修改尚未 commit（本次進度紀錄也是）
-- [ ] Phase 4：分析約需 1 分鐘，畫面要有等待狀態
-- [ ] Phase 4：核准畫面提醒「請檢查 AI 建議的新條款」
-- [ ] Phase 4：顯示「需人工確認」清單；缺漏條款標示「合約未載明」
+- [ ] Phase 4 手動測試（測試檔在 `sample_docs/testing/`（不進 git）；內建範例、PDF 上傳、密碼檔已通過）
+- [ ] 手動測試漢堡選單（審查清單、切換後編輯內容保留、按鈕刪除）
+- [ ] 待決定：刪除時是否一併清除後端記憶體中的審查紀錄
 - [ ] Phase 5：安裝 Docker Desktop（本機目前沒有）
+- [ ] Phase 5：部署時設定前端 `VITE_API_BASE_URL` 與後端 `CORS_ORIGINS`
 
 ### 時程建議
 
-- 12/14–12/15：Phase 4
 - 12/16：Phase 5（Docker、部署、README）；時間不夠就先保住本機展示
 
 ## 怎麼執行
@@ -37,6 +36,14 @@
 .venv/bin/pytest                      # 跑測試
 .venv/bin/python -m scripts.run_demo  # 用真實 Gemini 審查範例合約
 .venv/bin/uvicorn app.main:app --reload  # 啟動 API（文件在 /docs）
+```
+
+前端在 `frontend/` 資料夾（先啟動上面的 API）：
+
+```bash
+npm run dev   # http://localhost:5173（要用 localhost，CORS 只允許這個）
+npm test      # 跑測試
+npm run build # 型別檢查與建置
 ```
 
 金鑰放在 `backend/.env`（不會進 git）。專案用 Python 3.12，系統的 3.15 裝不了 ChromaDB 需要的套件。
@@ -57,6 +64,12 @@
 | API 回應一律 `{"data"}` / `{"error":{"message"}}`    | 和個人風格指南一致；SPEC.md 已同步                               |
 | 上傳上限 10 MiB                                      | 超過回 413                                                       |
 | PDF 解析加鎖                                         | PyMuPDF 不支援多執行緒                                           |
+| 前端用原生 `fetch`，不裝 router 與狀態管理套件       | 只有一個畫面、兩個請求                                           |
+| 核准區放在右欄內，不用彈出視窗                       | 可以邊看風險邊改信                                               |
+| 樣式用 CSS Modules                                   | 依 CLAUDE.md 與個人風格指南；SPEC.md 已同步                      |
+| 用漢堡選單列出本次審查，主畫面一次只顯示一份     | 避免新舊結果混淆，又不遺失編輯中的內容                           |
+| 審查清單只存在記憶體，重新整理即清空             | 合約內容不寫進瀏覽器                                             |
+| 風險色只用在邊框與底色，文字用深色                   | 指定的中、低風險文字色在淺底上對比不足                           |
 
 ## 最近一次真實試跑（2026-12-10，單次結果）
 
@@ -70,5 +83,8 @@
 - 個資遮罩用 regex，**不會**遮人名、地址、`name [at] domain` 這類寫法。
 - 缺漏類風險無法用引文驗證。
 - 不支援掃描檔（沒有 OCR）。
+- Gemini 免費層每個模型每天 20 次請求（2026-12-13 實測回應），一次審查用 3 次，約 6 次審查就用完；部署與面試展示前要處理。
 - 審查狀態存在記憶體，重啟後消失；部署時只能跑單一程序／副本。
 - PyMuPDF 為 AGPL／商業雙授權，面試時可能被問到。
+
+測試檔放置規則：所有專案放在 `sample_docs/testing/`（全域 `CLAUDE.md`）。
