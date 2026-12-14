@@ -72,6 +72,7 @@ Strictly define and use CSS Custom Properties in `frontend/src/styles/variables.
 - **Zero-Hallucination Grounding**: Every risk flagged by the Compliance Agent MUST include an exact quote (`exact_quote`) and page number (`page_number`) from the uploaded contract so the frontend can highlight it.
 - **PII Security First**: All extracted text must pass through a regex-based PII Redaction filter (`[REDACTED_EMAIL]`, `[REDACTED_PHONE]`, `[REDACTED_ACCOUNT]`) BEFORE being sent to any LLM.
 - **Quality & Testing**: Write unit tests in `backend/tests/` using `pytest` covering PII redaction, API validation, and mock agent execution. Always run `pytest` after modifying backend logic.
+- **Test Files**: Put generated testing files (contracts, PDFs for manual testing) in `sample_docs/testing/`. Use fictitious data only. The folder is git-ignored for now.
 - **Documentation**: Maintain a clean `README.md` with a Mermaid architecture diagram.
 
 ## 5. Execution Workflow
@@ -80,4 +81,5 @@ Strictly define and use CSS Custom Properties in `frontend/src/styles/variables.
 2. Build in vertical slices: Backend PII + PDF Parser -> LangGraph Agents + ChromaDB -> FastAPI Endpoints -> React Split-Screen UI (with Vanilla CSS) -> Tests & Docker.
 3. Ask for confirmation before running destructive commands or installing heavy dependencies.
 4. Read `PROGRESS.md` before starting work. After finishing a phase or making a significant decision, update it (in Traditional Chinese). It holds the current state only (stage overview, next steps, decisions, known issues).
-5. Record what was done each day in `WORKLOG.md` (in Traditional Chinese), under a `## YYYY-MM-DD` heading with the newest date on top. Do not add daily logs to `PROGRESS.md`.
+5. At the end of every step that changes something (code, docs, config, commit, test result or decision), update both `WORKLOG.md` and `PROGRESS.md` before replying, without being asked, and say that you did. A pure question and answer needs no entry.
+6. Record what was done each day in `WORKLOG.md` (in Traditional Chinese), under a `## YYYY-MM-DD` heading with the newest date on top. Do not add daily logs to `PROGRESS.md`.

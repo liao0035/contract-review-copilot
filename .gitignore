@@ -32,3 +32,6 @@ uploads/
 
 # Personal daily work log
 WORKLOG.md
+
+# Generated files for manual testing
+sample_docs/testing/
