@@ -3,7 +3,7 @@
 ## 1. Directory Structure
 
 ```text
-td-contract-copilot/
+contract-review-copilot/
 ├── CLAUDE.md
 ├── SPEC.md
 ├── README.md
