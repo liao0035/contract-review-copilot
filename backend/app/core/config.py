@@ -12,10 +12,12 @@ MAX_UPLOAD_BYTES = 10 * 1024 * 1024
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=BACKEND_DIR / ".env", extra="ignore")
 
+    # No provider default: backend/.env is the only place that picks the provider.
+    # Any OpenAI-compatible endpoint works. Missing values are reported when the
+    # model is first used, so the health check still works without them.
     llm_api_key: SecretStr | None = None
-    # Any OpenAI-compatible endpoint; the default is Gemini's.
-    llm_base_url: str = "https://generativelanguage.googleapis.com/v1beta/openai/"
-    llm_model: str = "gemini-3.8-flash"
+    llm_base_url: str | None = None
+    llm_model: str | None = None
     chroma_path: Path = BACKEND_DIR / "chroma_db"
     policy_path: Path = BACKEND_DIR.parent / "sample_docs" / "corporate_policy.md"
     sample_contract_path: Path = (

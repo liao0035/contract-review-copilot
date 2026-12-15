@@ -25,15 +25,27 @@ class OpenAICompatibleLLM:
 
     @classmethod
     def from_settings(cls, settings: Settings) -> "OpenAICompatibleLLM":
-        if settings.llm_api_key is None or not settings.llm_api_key.get_secret_value():
-            raise LLMError("LLM_API_KEY is not set (see backend/.env.example).")
+        api_key = settings.llm_api_key.get_secret_value() if settings.llm_api_key else None
+        base_url = settings.llm_base_url
+        model = settings.llm_model
+        if not (api_key and base_url and model):
+            missing = [
+                name
+                for name, value in (
+                    ("LLM_API_KEY", api_key),
+                    ("LLM_BASE_URL", base_url),
+                    ("LLM_MODEL", model),
+                )
+                if not value
+            ]
+            raise LLMError(f"{', '.join(missing)} not set (see backend/.env.example).")
         client = openai.OpenAI(
-            api_key=settings.llm_api_key.get_secret_value(),
-            base_url=settings.llm_base_url,
+            api_key=api_key,
+            base_url=base_url,
             timeout=90,
             max_retries=2,
         )
-        return cls(model=settings.llm_model, client=client)
+        return cls(model=model, client=client)
 
     def complete(self, *, system: str, user: str, schema: type[T]) -> T:
         try:

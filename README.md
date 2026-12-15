@@ -37,15 +37,18 @@ python3.12 -m venv .venv
 
 ## Run a live review
 
-Copy `.env.example` to `.env` in `backend/`, add an API key, then:
+Copy `.env.example` to `.env` in `backend/` and fill in `LLM_API_KEY`,
+`LLM_BASE_URL` and `LLM_MODEL` (all from the same provider), then:
 
 ```bash
 .venv/bin/python -m scripts.run_demo
 ```
 
-The default model is Gemini through its OpenAI-compatible endpoint. Content sent
-on Gemini's free tier may be used by Google to improve its products, so use only
-the fictitious sample documents. The first run downloads a local embedding model.
+Any OpenAI-compatible endpoint works; there is no built-in default provider, so
+`.env` is the only place to change it (`.env.example` lists Gemini and Claude
+values). Content sent on Gemini's free tier may be used by Google to improve its
+products, so use only the fictitious sample documents. The first run downloads a
+local embedding model.
 
 ## Run the API
 
