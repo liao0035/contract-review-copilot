@@ -12,6 +12,11 @@ router.add_api_route(
     max_body_size=MAX_UPLOAD_BYTES,
 )
 router.add_api_route(
+    "/{thread_id}",
+    contracts.delete_review,
+    methods=["DELETE"],
+)
+router.add_api_route(
     "/{thread_id}/approve",
     contracts.approve_review,
     methods=["POST"],

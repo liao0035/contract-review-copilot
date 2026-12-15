@@ -56,6 +56,12 @@ class ReviewService:
             state = self._graph.invoke(Command(resume=approval.model_dump()), config)
         return AuditCertificate.model_validate(state["certificate"])
 
+    def delete(self, thread_id: str) -> None:
+        """Forget a review. Safe to repeat: an unknown id is already gone."""
+        # Same lock as approve, so a review is never deleted halfway through approval.
+        with self._approval_lock:
+            self._graph.checkpointer.delete_thread(thread_id)
+
     @staticmethod
     def _config(thread_id: str) -> dict:
         return {"configurable": {"thread_id": thread_id}}

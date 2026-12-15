@@ -66,4 +66,11 @@ function approveReview(
   });
 }
 
-export { analyzeFile, analyzeSample, approveReview };
+/** Asks the server to forget a review; an id it no longer knows is fine. */
+function deleteReview(threadId: string): Promise<void> {
+  return request(`/api/contracts/${encodeURIComponent(threadId)}`, {
+    method: "DELETE",
+  });
+}
+
+export { analyzeFile, analyzeSample, approveReview, deleteReview };

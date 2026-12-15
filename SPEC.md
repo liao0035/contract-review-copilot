@@ -78,6 +78,7 @@ Every success response is wrapped as `{"data": ...}` and every failure as `{"err
 - `GET /api/health` -> Returns `{"status": "ok"}`.
 - `POST /api/contracts/analyze` -> Accepts PDF/TXT upload (or triggers pre-loaded demo contract via `?use_demo=true`). Runs LangGraph until HITL interrupt. Returns `thread_id`, `redacted_stats`, `sanitized_pages`, `extracted_terms`, `risks[]`, `draft_email`, and `status: "WAITING_FOR_APPROVAL"`.
 - `POST /api/contracts/{thread_id}/approve` -> Accepts `{"approved_email_body": string, "reviewer_name": string}`. Resumes LangGraph execution to completion and returns final audit certificate JSON.
+- `DELETE /api/contracts/{thread_id}` -> Forgets the stored review (its checkpoints in memory). Safe to repeat: an unknown id is not an error. Returns `{"data": null}`.
 
 ## 4. Frontend Key Features
 

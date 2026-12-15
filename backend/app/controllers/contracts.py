@@ -26,6 +26,12 @@ def analyze_contract(
     return DataResponse(data=service.start(document))
 
 
+# DELETE: drop the stored review so the contract text does not linger in memory
+def delete_review(thread_id: str, service: Service) -> DataResponse[None]:
+    service.delete(thread_id)
+    return DataResponse(data=None)
+
+
 # APPROVE: record the reviewer's decision and return the audit certificate
 def approve_review(
     thread_id: str, approval: Approval, service: Service

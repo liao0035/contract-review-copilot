@@ -119,6 +119,41 @@ def test_approve_once(client):
     _assert_error(client.post(url, json=APPROVAL), 409)
 
 
+def test_delete_review_forgets_it(client):
+    thread_id = client.post("/api/contracts/analyze?use_demo=true").json()["data"][
+        "thread_id"
+    ]
+
+    deleted = client.delete(f"/api/contracts/{thread_id}")
+
+    assert deleted.status_code == 200
+    assert deleted.json() == {"data": None}
+    # The review is gone, so it can no longer be approved.
+    _assert_error(
+        client.post(f"/api/contracts/{thread_id}/approve", json=APPROVAL), 404
+    )
+
+
+def test_delete_unknown_review_is_not_an_error(client):
+    first = client.delete("/api/contracts/nope")
+    second = client.delete("/api/contracts/nope")
+
+    assert first.status_code == second.status_code == 200
+
+
+def test_cors_allows_delete_from_the_web_app(client):
+    response = client.options(
+        "/api/contracts/nope",
+        headers={
+            "Origin": "http://localhost:5173",
+            "Access-Control-Request-Method": "DELETE",
+        },
+    )
+
+    assert response.status_code == 200
+    assert "DELETE" in response.headers["access-control-allow-methods"]
+
+
 def test_approve_unknown_review(client):
     _assert_error(client.post("/api/contracts/nope/approve", json=APPROVAL), 404)
 

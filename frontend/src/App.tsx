@@ -5,7 +5,12 @@ import ReviewDrawer from "./components/ReviewDrawer";
 import ReviewWorkspace from "./components/ReviewWorkspace";
 import type { ReviewResult } from "./types/contract";
 import type { ReviewItem } from "./types/review";
-import { MAX_UPLOAD_BYTES, analyzeFile, analyzeSample } from "./util/api";
+import {
+  MAX_UPLOAD_BYTES,
+  analyzeFile,
+  analyzeSample,
+  deleteReview,
+} from "./util/api";
 
 const SAMPLE_FILE_NAME = "sample_vendor_contract.txt";
 
@@ -78,6 +83,12 @@ export default function App() {
     );
 
   const handleRemove = (id: string) => {
+    const removed = items.find((item) => item.id === id);
+    // Only a finished review has a server-side record. Best effort: the list
+    // is cleared either way, and a server restart also wipes its memory.
+    if (removed?.status === "done") {
+      deleteReview(removed.result.thread_id).catch(() => {});
+    }
     const remaining = items.filter((item) => item.id !== id);
     setItems(remaining);
     if (id === activeId) {

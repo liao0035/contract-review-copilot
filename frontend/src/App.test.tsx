@@ -197,7 +197,10 @@ describe("App", () => {
     screen.getByRole("button", { name: "Delete sample_vendor_contract.txt" });
 
   it("asks before deleting a review that is not approved", async () => {
-    stubApi(jsonResponse({ data: review }));
+    const fetchMock = stubApi(
+      jsonResponse({ data: review }),
+      jsonResponse({ data: null }),
+    );
     const user = await loadSample();
     await openList(user);
 
@@ -205,16 +208,35 @@ describe("App", () => {
     await user.click(screen.getByRole("button", { name: "Cancel" }));
 
     expect(row()).toBeInTheDocument();
+    // Cancelling must not touch the server.
+    expect(fetchMock).toHaveBeenCalledTimes(1);
 
     await user.click(deleteButton());
     await user.click(screen.getByRole("button", { name: "Delete" }));
 
     expect(screen.getByText("No contracts analysed yet.")).toBeInTheDocument();
     expect(screen.queryByText("Risks (2)")).not.toBeInTheDocument();
+    // The server is told to forget the review too.
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(fetchMock.mock.calls[1]![0]).toContain(
+      `/api/contracts/${review.thread_id}`,
+    );
+    expect(fetchMock.mock.calls[1]![1]).toMatchObject({ method: "DELETE" });
+  });
+
+  it("still clears the list when the server cannot delete", async () => {
+    stubApi(jsonResponse({ data: review }), jsonResponse({}, 500));
+    const user = await loadSample();
+    await openList(user);
+
+    await user.click(deleteButton());
+    await user.click(screen.getByRole("button", { name: "Delete" }));
+
+    expect(screen.getByText("No contracts analysed yet.")).toBeInTheDocument();
   });
 
   it("deletes a failed entry without asking", async () => {
-    stubApi();
+    const fetchMock = stubApi();
     const user = userEvent.setup();
     render(<App />);
     upload("contract.docx");
@@ -226,5 +248,7 @@ describe("App", () => {
 
     expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
     expect(screen.getByText("No contracts analysed yet.")).toBeInTheDocument();
+    // A failed entry never reached the server, so there is nothing to delete.
+    expect(fetchMock).not.toHaveBeenCalled();
   });
 });

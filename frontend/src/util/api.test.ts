@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { jsonResponse, review } from "../test/fixtures";
-import { analyzeSample } from "./api";
+import { analyzeSample, deleteReview } from "./api";
 
 const stubFetch = (implementation: () => Promise<Response>) =>
   vi.stubGlobal("fetch", vi.fn(implementation));
@@ -21,6 +21,18 @@ describe("api", () => {
       message: "LLM request failed.",
       status: 502,
     });
+  });
+
+  it("deletes a review with an empty data envelope", async () => {
+    const fetchMock = vi.fn(async () => jsonResponse({ data: null }));
+    vi.stubGlobal("fetch", fetchMock);
+
+    await expect(deleteReview("abc 1")).resolves.toBeNull();
+
+    expect(fetchMock).toHaveBeenCalledWith(
+      expect.stringContaining("/api/contracts/abc%201"),
+      { method: "DELETE" },
+    );
   });
 
   it("rejects a response that is not JSON", async () => {

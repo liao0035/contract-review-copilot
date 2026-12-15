@@ -65,6 +65,7 @@ Interactive docs are served at `http://127.0.0.1:8000/docs`.
 | `GET /api/health` | none |
 | `POST /api/contracts/analyze` | multipart `file` (PDF/TXT, 10 MiB max), or `?use_demo=true` |
 | `POST /api/contracts/{thread_id}/approve` | JSON `approved_email_body`, `reviewer_name` |
+| `DELETE /api/contracts/{thread_id}` | none; forgets the stored review, safe to repeat |
 
 Success is `{"data": ...}`; failure is `{"error": {"message": "..."}}`. Analysis
 waits for several model calls and can take around a minute. Run a single server
