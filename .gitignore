@@ -35,3 +35,6 @@ WORKLOG.md
 
 # Generated files for manual testing
 sample_docs/testing/
+
+# Personal notes on how frontend and backend connect
+INTEGRATION.md
