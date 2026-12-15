@@ -4,7 +4,7 @@
 
 You are building **Enterprise Contract & Procurement Review Copilot**, an AI-powered compliance and risk assessment platform tailored for enterprise Procurement and Legal teams (specifically targeting financial institution standards like TD Bank).
 
-- **Target Deadline**: December 16, 2026 (6-day sprint).
+- **Target Deadline**: December 18, 2026 (8-day sprint).
 - **Core Value Proposition**: Multi-agent orchestration (LangGraph), zero-hallucination source citations, automatic PII redaction, and mandatory Human-in-the-Loop (HITL) approval gates.
 
 ## 2. Strict Tech Stack
