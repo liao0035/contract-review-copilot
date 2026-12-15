@@ -1,5 +1,6 @@
 import { useRef, useState } from "react";
 import styles from "./App.module.css";
+import ConfirmDialog from "./components/ConfirmDialog";
 import Header from "./components/Header";
 import ReviewDrawer from "./components/ReviewDrawer";
 import ReviewWorkspace from "./components/ReviewWorkspace";
@@ -25,11 +26,23 @@ function findUploadProblem(file: File): string | null {
   return null;
 }
 
+/** What deleting this entry costs the reviewer. */
+function describeDeletion(item: ReviewItem): string {
+  if (item.status === "done" && !item.isApproved) {
+    return `“${item.fileName}” has not been approved. Your edits to the email will be lost.`;
+  }
+  return `“${item.fileName}” will be removed from this list.`;
+}
+
 /** Holds every review of this session and shows one at a time. */
 export default function App() {
   const [items, setItems] = useState<ReviewItem[]>([]);
   const [activeId, setActiveId] = useState<string | null>(null);
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
+  // The entry the reviewer is being asked to delete, if any.
+  const [pendingDeletion, setPendingDeletion] = useState<ReviewItem | null>(
+    null,
+  );
   const nextId = useRef(1);
 
   const isAnalyzing = items.some((item) => item.status === "analyzing");
@@ -111,7 +124,7 @@ export default function App() {
         items={items}
         activeId={activeId}
         onSelect={setActiveId}
-        onDelete={handleRemove}
+        onDelete={setPendingDeletion}
         onClose={() => setIsDrawerOpen(false)}
       />
       <main className={styles.main}>
@@ -123,10 +136,22 @@ export default function App() {
             item={item}
             isHidden={item.id !== activeId}
             onApproved={handleApproved}
-            onRemove={handleRemove}
+            onRemove={setPendingDeletion}
           />
         ))}
       </main>
+      {pendingDeletion && (
+        <ConfirmDialog
+          title="Delete this review?"
+          message={describeDeletion(pendingDeletion)}
+          confirmLabel="Delete"
+          onConfirm={() => {
+            handleRemove(pendingDeletion.id);
+            setPendingDeletion(null);
+          }}
+          onCancel={() => setPendingDeletion(null)}
+        />
+      )}
     </div>
   );
 }

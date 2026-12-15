@@ -10,7 +10,8 @@ interface ReviewWorkspaceProps {
   item?: ReviewItem;
   isHidden?: boolean;
   onApproved?: (id: string) => void;
-  onRemove?: (id: string) => void;
+  // Asks to remove the entry; the parent confirms with the reviewer first.
+  onRemove?: (item: ReviewItem) => void;
 }
 
 /** Everything about one review: progress, failure, or the split screen. */
@@ -45,7 +46,7 @@ export default function ReviewWorkspace({
         <button
           type="button"
           className={styles.remove}
-          onClick={() => onRemove?.(item.id)}
+          onClick={() => onRemove?.(item)}
         >
           Remove from list
         </button>

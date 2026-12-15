@@ -149,12 +149,22 @@ describe("App", () => {
     expect(email).toHaveValue("Dear vendor - edited");
   });
 
-  it("removes a failed entry and returns to the last review", async () => {
+  it("asks before removing a failed entry, then returns to the last review", async () => {
     stubApi(jsonResponse({ data: review }));
     const user = await loadSample();
     upload("contract.docx");
 
     await user.click(screen.getByRole("button", { name: "Remove from list" }));
+
+    expect(screen.getByRole("alertdialog")).toHaveTextContent(
+      "will be removed from this list",
+    );
+    // Cancelling keeps the failure on screen.
+    await user.click(screen.getByRole("button", { name: "Cancel" }));
+    expect(screen.getByRole("alert")).toHaveTextContent("Only PDF and TXT");
+
+    await user.click(screen.getByRole("button", { name: "Remove from list" }));
+    await user.click(screen.getByRole("button", { name: "Delete" }));
 
     expect(screen.getByText("Risks (2)")).toBeVisible();
   });
@@ -235,7 +245,7 @@ describe("App", () => {
     expect(screen.getByText("No contracts analysed yet.")).toBeInTheDocument();
   });
 
-  it("deletes a failed entry without asking", async () => {
+  it("asks before deleting a failed entry, and deletes it on confirm", async () => {
     const fetchMock = stubApi();
     const user = userEvent.setup();
     render(<App />);
@@ -246,9 +256,47 @@ describe("App", () => {
       screen.getByRole("button", { name: "Delete contract.docx" }),
     );
 
-    expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
+    expect(screen.getByRole("alertdialog")).toHaveTextContent(
+      "will be removed from this list",
+    );
+    await user.click(screen.getByRole("button", { name: "Cancel" }));
+    expect(
+      screen.getByRole("button", { name: "Delete contract.docx" }),
+    ).toBeInTheDocument();
+
+    await user.click(
+      screen.getByRole("button", { name: "Delete contract.docx" }),
+    );
+    await user.click(screen.getByRole("button", { name: "Delete" }));
+
     expect(screen.getByText("No contracts analysed yet.")).toBeInTheDocument();
     // A failed entry never reached the server, so there is nothing to delete.
     expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("asks before deleting an approved review too", async () => {
+    const fetchMock = stubApi(
+      jsonResponse({ data: review }),
+      jsonResponse({ data: certificate }),
+      jsonResponse({ data: null }),
+    );
+    const user = await loadSample();
+    await user.type(screen.getByLabelText("Reviewer name"), "Remi");
+    await user.click(approveButton());
+    await screen.findByText("Audit approved and logged");
+    await openList(user);
+
+    await user.click(deleteButton());
+
+    expect(screen.getByRole("alertdialog")).toHaveTextContent(
+      "will be removed from this list",
+    );
+    // Nothing is deleted until the reviewer confirms.
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+
+    await user.click(screen.getByRole("button", { name: "Delete" }));
+
+    expect(screen.getByText("No contracts analysed yet.")).toBeInTheDocument();
+    expect(fetchMock).toHaveBeenCalledTimes(3);
   });
 });
