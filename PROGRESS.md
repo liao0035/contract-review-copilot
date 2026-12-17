@@ -12,15 +12,19 @@
 | 2    | AI 審查流程（LangGraph + ChromaDB + Gemini） | ✅ 完成   | `6ea5aa5` |
 | 3    | API（FastAPI）                               | ✅ 完成   | `9e86fe6` |
 | 4    | 網頁介面（React + Vanilla CSS）              | ✅ 完成   | `4b920f0` |
-| 5    | Docker、部署、README 完稿                    | ⬜ 下一步 |           |
+| 5    | 部署到 Azure（不用 Docker）、README 完稿     | 🔄 進行中 |           |
 
 目前自動測試：後端 116 個、前端 22 個全部通過（使用假的 AI，不需金鑰、不花錢）。
 
 ## 下一步
 
 - [ ] Claude 額度約 $2.6（單次審查約 $0.05，自動儲值關閉，與 Claude Code 共用），展示前保留幾次
-- [ ] Phase 5：安裝 Docker Desktop（本機目前沒有）
+- [x] Phase 5：政策檔與範例合約搬到 `backend/data/`、新增 `backend/requirements.txt`
+- [x] Phase 5：Azure 帳號、`az` 已安裝並登入；Resource Group `rg-contract-copilot`、Environment `cae-contract-copilot` 已建立
+- [ ] Phase 5：commit 後，從 git 匯出的乾淨副本用 `az containerapp up --source` 部署後端（`ca-contract-api`、port 8080），再 `update` 設 `--max-replicas 1` 與環境變數；待確認 Python buildpack 的 FastAPI 啟動指令、Container Registry 費用
+- [ ] Phase 5：建立 Static Web App `swa-contract-copilot`，並補 GitHub Actions 工作流程
 - [ ] Phase 5：部署時設定前端 `VITE_API_BASE_URL` 與後端 `CORS_ORIGINS`
+- [ ] Phase 5：README 完稿（寫明後端縮到零：冷啟動慢、待核准項目會消失）
 
 ### 時程建議
 
@@ -55,6 +59,7 @@ npm run build # 型別檢查與建置
 | 個資遮罩在進 AI 流程之前完成                         | 避免原文被流程狀態保存                                           |
 | 模型用 Gemini（透過 OpenAI SDK）                     | 有免費層；免費層內容會被 Google 用於改進產品，**只能用虛構資料** |
 | 刪除審查時一併通知後端（`DELETE /api/contracts/{thread_id}`），失敗不擋住畫面 | 合約內容不必留在後端記憶體；後端重啟本來就會清空，所以刪除可重複執行、失敗可忽略 |
+| 前後端都部署到 Azure（Static Web Apps + Container Apps），用 GitHub Actions 從 repo 部署，**不用 Docker** | 面試官只要瀏覽器就能開；後端先試「從原始碼建置」，失敗才補 Dockerfile（本機已有 Docker Desktop 可驗證）。待確認：Static Web Apps 與映像倉庫的費用、原始碼建置能否成功 |
 | 刪除一律先跳確認視窗（Cancel / Delete），不分審查狀態；漢堡選單的垃圾桶 icon 與失敗卡片的「Remove from list」共用 `App` 裡的同一個視窗 | 使用者要求；避免誤刪，兩個入口行為一致。分析中的項目沒有刪除 icon |
 | 供應商只由 `backend/.env` 的三個 `LLM_` 變數決定，程式裡沒有預設值 | 避免 `.env` 與 `config.py` 寫的不一致；缺少時呼叫模型才回 503，健康檢查不受影響 |
 | 直接用 OpenAI SDK，不經 LangChain 呼叫模型           | 少一層相容風險                                                   |

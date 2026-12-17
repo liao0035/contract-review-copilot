@@ -12,7 +12,7 @@ You are building **Enterprise Contract & Procurement Review Copilot**, an AI-pow
 - **Frontend**: React 18+, Vite, TypeScript, **Vanilla CSS (CSS Custom Properties / CSS Modules)**, Lucide React (icons). **DO NOT use Tailwind CSS, Bootstrap, or Material UI.**
 - **Backend**: Python 3.11+, FastAPI, Pydantic v2, PyMuPDF (`fitz`) for PDF extraction.
 - **AI Orchestration & RAG**: LangGraph (`StateGraph`), LangChain, OpenAI / Azure OpenAI SDK, ChromaDB (local persistent mode).
-- **Testing & Deployment**: `pytest` (backend), Docker / `docker-compose`, Azure Container Apps (backend) + Azure Static Web Apps (frontend).
+- **Testing & Deployment**: `pytest` (backend), Azure Container Apps (backend) + Azure Static Web Apps (frontend), both deployed from the GitHub repo with GitHub Actions. **No Docker**: the backend is built from source by Azure. Add a Dockerfile only if the source build fails.
 
 ## 3. UI/UX & Design System (Vanilla CSS Variables)
 
@@ -78,7 +78,7 @@ Strictly define and use CSS Custom Properties in `frontend/src/styles/variables.
 ## 5. Execution Workflow
 
 1. Always enter **Plan Mode** first when starting a new phase.
-2. Build in vertical slices: Backend PII + PDF Parser -> LangGraph Agents + ChromaDB -> FastAPI Endpoints -> React Split-Screen UI (with Vanilla CSS) -> Tests & Docker.
+2. Build in vertical slices: Backend PII + PDF Parser -> LangGraph Agents + ChromaDB -> FastAPI Endpoints -> React Split-Screen UI (with Vanilla CSS) -> Tests & Azure deployment.
 3. Ask for confirmation before running destructive commands or installing heavy dependencies.
 4. Read `PROGRESS.md` before starting work. After finishing a phase or making a significant decision, update it (in Traditional Chinese). It holds the current state only (stage overview, next steps, decisions, known issues).
 5. At the end of every step that changes something (code, docs, config, commit, test result or decision), update both `WORKLOG.md` and `PROGRESS.md` before replying, without being asked, and say that you did. A pure question and answer needs no entry.

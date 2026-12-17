@@ -19,9 +19,8 @@ class Settings(BaseSettings):
     llm_base_url: str | None = None
     llm_model: str | None = None
     chroma_path: Path = BACKEND_DIR / "chroma_db"
-    policy_path: Path = BACKEND_DIR.parent / "sample_docs" / "corporate_policy.md"
-    sample_contract_path: Path = (
-        BACKEND_DIR.parent / "sample_docs" / "sample_vendor_contract.txt"
-    )
+    # Bundled inside backend/ so a deploy that only ships this folder still works.
+    policy_path: Path = BACKEND_DIR / "data" / "corporate_policy.md"
+    sample_contract_path: Path = BACKEND_DIR / "data" / "sample_vendor_contract.txt"
     # Browser origins allowed to call the API (the Vite dev server).
     cors_origins: list[str] = ["http://localhost:5173"]

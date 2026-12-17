@@ -7,13 +7,12 @@ contract-review-copilot/
 ├── CLAUDE.md
 ├── SPEC.md
 ├── README.md
-├── docker-compose.yml
-├── sample_docs/                  # Mock legal policy & sample vendor contracts
-│   ├── corporate_policy.md
-│   └── sample_vendor_contract.txt
+├── sample_docs/testing/          # Git-ignored manual test files (fictitious)
 ├── backend/
-│   ├── Dockerfile
-│   ├── requirements.txt
+│   ├── data/                     # Bundled with the backend so Azure can ship it
+│   │   ├── corporate_policy.md   # Mock legal policy
+│   │   └── sample_vendor_contract.txt
+│   ├── requirements.txt          # Used by the Azure source build (no Docker)
 │   ├── app/
 │   │   ├── main.py               # FastAPI entry point & CORS
 │   │   ├── models/schemas.py     # Pydantic models for API & Agent state

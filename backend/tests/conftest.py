@@ -9,7 +9,7 @@ from chromadb.config import Settings as ChromaSettings
 
 from app.rag.policy_store import PolicyStore, load_policies
 
-SAMPLE_DOCS = Path(__file__).resolve().parents[2] / "sample_docs"
+SAMPLE_DOCS = Path(__file__).resolve().parents[1] / "data"
 
 
 class FakeEmbedding(EmbeddingFunction):

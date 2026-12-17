@@ -11,7 +11,7 @@ from app.ingestion.service import ingest
 from app.llm.client import LLMError, OpenAICompatibleLLM
 from app.rag.policy_store import PolicyStore, load_policies, persistent_client
 
-SAMPLE = BACKEND_DIR.parent / "sample_docs" / "sample_vendor_contract.txt"
+SAMPLE = BACKEND_DIR / "data" / "sample_vendor_contract.txt"
 
 
 def main() -> int:
