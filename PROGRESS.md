@@ -12,7 +12,7 @@
 | 2    | AI 審查流程（LangGraph + ChromaDB + Gemini） | ✅ 完成   | `6ea5aa5` |
 | 3    | API（FastAPI）                               | ✅ 完成   | `9e86fe6` |
 | 4    | 網頁介面（React + Vanilla CSS）              | ✅ 完成   | `4b920f0` |
-| 5    | 部署到 Azure（不用 Docker）、README 完稿     | 🔄 進行中 |           |
+| 5    | 部署到 Azure（後端用 Dockerfile）、README 完稿 | ✅ 完成   | `bc8bb12` |
 
 目前自動測試：後端 132 個、前端 27 個全部通過（使用假的 AI，不需金鑰、不花錢）。
 
@@ -34,9 +34,11 @@
 - [x] Phase 5：舊金鑰已在 Console 停用（disable）；停用後在雲端網址跑一次分析成功（使用者回報），證明雲端用的是新金鑰
 - [ ] Phase 5：在 Console 的 Usage 確認花費記在 workspace `contract-review-copilot`；觀察一兩天沒問題後，把已停用的舊金鑰刪除
 - [x] Phase 5：額度用完 modal ＋ 分類錯誤訊息已 commit（`af8bc46`）並部署（後端映像 `v3`、版本 `ca-contract-api--0000004`；前端新版已上線）。判斷「額度用完」的規則**沒有用真實錯誤驗證**（Console 上限欄位只收整數，無法低成本觸發）：第一次真的遇到時看後端 log 的 `LLM request failed: kind=... status=... type=... code=...`，必要時修正 `backend/app/llm/client.py` 的 `_looks_like_quota_error`
-- [ ] Phase 5：額度保護 B（每日 10 次、加拿大東部時間）已寫好、測試通過，**尚未 commit、尚未部署**：要重建映像 `v4`（先在映像內確認 `America/Toronto` 時區能用），Container App 設 `DAILY_ANALYSIS_LIMIT=10` 後更新。計數在記憶體，縮到零或重啟會歸零，只是粗略保護
-- [ ] Phase 5：後端自動部署（GitHub Actions：建映像 → 推 Registry → 更新 Container App）為選配，手動部署已可用
-- [x] Phase 5：README 完稿（部署架構 Mermaid 圖、手動部署步驟、設定方式、縮到零的限制、額度與金鑰到期行為）；CLAUDE.md、SPEC.md 的「No Docker」改成實際做法（**尚未 commit**）。README 沒放線上網址，因為每次分析都會花使用者的額度；要不要公開網址由使用者決定
+- [x] Phase 5：額度保護 B（每日 10 次、加拿大東部時間）已 commit（`bc8bb12`）並部署（映像 `v4`、版本 `ca-contract-api--0000005`、`DAILY_ANALYSIS_LIMIT=10`）。計數在記憶體，縮到零或重啟會歸零，只是粗略保護；沒有在雲端實際跑滿 10 次驗證
+- [x] Phase 5：線上最終檢查（載入範例、風險卡片、核准、刪除、不支援的檔案）使用者回報全部完成（2026-12-18；未逐項回報看到的畫面）
+- [ ] 收尾：Console 的 Usage 確認花費記在 `contract-review-copilot`；一兩天後刪除已停用的舊金鑰；決定是否公開網址；專案結束後刪除 `rg-contract-copilot`
+- [ ] 選配：後端自動部署（GitHub Actions：建映像 → 推 Registry → 更新 Container App）為選配，手動部署已可用
+- [x] Phase 5：README 完稿（部署架構 Mermaid 圖、手動部署步驟、設定方式、縮到零的限制、額度與金鑰到期行為）；CLAUDE.md、SPEC.md 的「No Docker」改成實際做法（已 commit，`bc8bb12`）。README 沒放線上網址，因為每次分析都會花使用者的額度；要不要公開網址由使用者決定
 
 ### 時程建議
 
