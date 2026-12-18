@@ -80,6 +80,9 @@ Strictly define and use CSS Custom Properties in `frontend/src/styles/variables.
 1. Always enter **Plan Mode** first when starting a new phase.
 2. Build in vertical slices: Backend PII + PDF Parser -> LangGraph Agents + ChromaDB -> FastAPI Endpoints -> React Split-Screen UI (with Vanilla CSS) -> Tests & Azure deployment.
 3. Ask for confirmation before running destructive commands or installing heavy dependencies.
-4. Read `PROGRESS.md` before starting work. After finishing a phase or making a significant decision, update it (in Traditional Chinese). It holds the current state only (stage overview, next steps, decisions, known issues).
-5. At the end of every step that changes something (code, docs, config, commit, test result or decision), update both `WORKLOG.md` and `PROGRESS.md` before replying, without being asked, and say that you did. A pure question and answer needs no entry.
-6. Record what was done each day in `WORKLOG.md` (in Traditional Chinese), under a `## YYYY-MM-DD` heading with the newest date on top. Do not add daily logs to `PROGRESS.md`.
+4. Read `PROGRESS.local.md` and `PROGRESS.md` before starting work. There are two status files, and the split matters because `PROGRESS.md` is committed and public:
+   - `PROGRESS.md` is the **public** status, written in **English** for people reading the repo: stage overview, how to run, key decisions, known limitations. Keep out of it: remaining balance or spend, key expiry dates, Azure resource, registry and revision names, workspace IDs, and personal to-dos.
+   - `PROGRESS.local.md` is the **private** to-do list, in Traditional Chinese and git-ignored: next steps, quota, key expiry, cloud cleanup, and operational detail.
+   After finishing a phase or making a significant decision, update them. Each holds the current state only.
+5. At the end of every step that changes something (code, docs, config, commit, test result or decision), update `WORKLOG.md` and `PROGRESS.local.md` before replying, without being asked, and say that you did. Update `PROGRESS.md` too when the change is something the public status describes (stage, decision, limitation, test count). A pure question and answer needs no entry.
+6. Record what was done each day in `WORKLOG.md` (in Traditional Chinese), under a `## YYYY-MM-DD` heading with the newest date on top. Do not add daily logs to either `PROGRESS` file.

@@ -33,6 +33,9 @@ uploads/
 # Personal daily work log
 WORKLOG.md
 
+# Private to-do list (quota, key expiry, cloud cleanup); PROGRESS.md is the public status
+PROGRESS.local.md
+
 # Generated files for manual testing
 sample_docs/testing/
 
