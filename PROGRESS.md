@@ -26,7 +26,11 @@
 - [x] Phase 5：免 Dockerfile 的原始碼建置失敗（buildpacks 只試 .NET、ACR Tasks 被免費訂閱擋住），改走 Dockerfile 備案：`backend/Dockerfile`、`.dockerignore` 已建立並 push（commit `7838b65`），映像用 `linux/amd64` 在本機建置後推到 Registry `caf95883ed4facr`；Docker 只有部署者的 Mac 需要
 - [ ] Phase 5：**待撤銷** GitHub 對 Azure CLI 的 OAuth 授權（建立 Static Web App 時授權了所有公開與私有 repo、webhook Admin、workflow 寫入；只需用一次）：GitHub Settings → Applications → Authorized OAuth Apps → `Azure CLI` → Revoke；撤銷後用一次小 push 確認前端部署仍正常
 - [x] Phase 5：前端 Static Web App 已建立：`https://white-rock-08fc2830f.6.azurestaticapps.net`（Free、eastus2；workflow 由 Azure 產生）；後端 `CORS_ORIGINS` 已設為此網址並驗證
-- [ ] Phase 5：workflow 已加 `VITE_API_BASE_URL`（本機已改、**尚未 commit / push**）；push 後確認 GitHub Actions 部署成功，再開前端網址跑完整流程（載入範例合約 → analyze → 核准）
+- [x] Phase 5：workflow 已加 `VITE_API_BASE_URL`，已 push（`5b915ab`），線上 bundle 已含後端網址
+- [x] Phase 5：第一次在雲端 analyze 失敗，原因是 `tokenizers` 1.0.0 移除了 ChromaDB 用的 `enable_truncation`；已在 `requirements.txt`、`pyproject.toml` 限制 `tokenizers>=0.23,<1`，映像 `v2` 已推到 Registry 並部署（**程式碼修改尚未 commit**）
+- [x] Phase 5：雲端整條流程已通過（使用者回報分析成功；金鑰在雲端可用、無 CORS 問題）
+- [ ] Phase 5：commit 並 push `tokenizers` 限制（`requirements.txt`、`pyproject.toml`）
+- [ ] Phase 5：額度保護尚未決定（公開網址任何人都能觸發分析，每次約 $0.05）；分享網址給面試官前要處理
 - [ ] Phase 5：後端自動部署（GitHub Actions：建映像 → 推 Registry → 更新 Container App）為選配，手動部署已可用
 - [ ] Phase 5：README 完稿（寫明後端縮到零：冷啟動慢、待核准項目會消失）
 

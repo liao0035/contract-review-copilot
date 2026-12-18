@@ -17,6 +17,8 @@ dependencies = [
     "pydantic-settings>=2",
     "pymupdf>=2.2,<3",
     "python-multipart>=0.0.34",
+    # tokenizers 1.0 removed enable_truncation, which chromadb's ONNX embedder calls.
+    "tokenizers>=0.23,<1",
     "uvicorn>=0.56",
 ]
 
