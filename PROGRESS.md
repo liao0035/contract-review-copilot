@@ -23,9 +23,11 @@
 - [x] Phase 5：Azure 帳號、`az` 已安裝並登入；Resource Group `rg-contract-copilot`、Environment `cae-contract-copilot` 已建立
 - [x] Phase 5：後端已部署到 Azure Container Apps：`https://ca-contract-api.delightfuldesert-e5986048.canadacentral.azurecontainerapps.io`（`/api/health` 回 200；映像 `ca-contract-api:v1`、Registry `caf95883ed4facr`、managed identity `id-contract-api`、min 0 / max 1）
 - [x] Phase 5：後端 `LLM_API_KEY`（Container App secret `llm-api-key`）、`LLM_BASE_URL`、`LLM_MODEL` 已設定；新版本 `ca-contract-api--0000001` 啟動後 `/api/health` 回 200（冷啟動約 22 秒）。尚未實際跑一次 analyze，要等前端建好後整條流程一起測
-- [x] Phase 5：免 Dockerfile 的原始碼建置失敗（buildpacks 只試 .NET、ACR Tasks 被免費訂閱擋住），改走 Dockerfile 備案：`backend/Dockerfile`、`.dockerignore` 已建立（**尚未 commit**），映像用 `linux/amd64` 在本機建置後推到 Registry `caf95883ed4facr`；Docker 只有部署者的 Mac 需要
-- [ ] Phase 5：建立 Static Web App `swa-contract-copilot`，並補 GitHub Actions 工作流程
-- [ ] Phase 5：部署時設定前端 `VITE_API_BASE_URL` 與後端 `CORS_ORIGINS`
+- [x] Phase 5：免 Dockerfile 的原始碼建置失敗（buildpacks 只試 .NET、ACR Tasks 被免費訂閱擋住），改走 Dockerfile 備案：`backend/Dockerfile`、`.dockerignore` 已建立並 push（commit `7838b65`），映像用 `linux/amd64` 在本機建置後推到 Registry `caf95883ed4facr`；Docker 只有部署者的 Mac 需要
+- [ ] Phase 5：**待撤銷** GitHub 對 Azure CLI 的 OAuth 授權（建立 Static Web App 時授權了所有公開與私有 repo、webhook Admin、workflow 寫入；只需用一次）：GitHub Settings → Applications → Authorized OAuth Apps → `Azure CLI` → Revoke；撤銷後用一次小 push 確認前端部署仍正常
+- [x] Phase 5：前端 Static Web App 已建立：`https://white-rock-08fc2830f.6.azurestaticapps.net`（Free、eastus2；workflow 由 Azure 產生）；後端 `CORS_ORIGINS` 已設為此網址並驗證
+- [ ] Phase 5：workflow 已加 `VITE_API_BASE_URL`（本機已改、**尚未 commit / push**）；push 後確認 GitHub Actions 部署成功，再開前端網址跑完整流程（載入範例合約 → analyze → 核准）
+- [ ] Phase 5：後端自動部署（GitHub Actions：建映像 → 推 Registry → 更新 Container App）為選配，手動部署已可用
 - [ ] Phase 5：README 完稿（寫明後端縮到零：冷啟動慢、待核准項目會消失）
 
 ### 時程建議
