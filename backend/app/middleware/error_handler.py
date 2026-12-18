@@ -51,7 +51,7 @@ def _handle_llm(_request: Request, error: LLMError) -> JSONResponse:
 
 
 def _handle_api(_request: Request, error: ApiError) -> JSONResponse:
-    return error_response(error.status, error.message)
+    return error_response(error.status, error.message, code=error.code)
 
 
 def _handle_http(_request: Request, error: HTTPException) -> JSONResponse:

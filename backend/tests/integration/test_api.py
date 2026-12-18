@@ -4,7 +4,8 @@ from fastapi.testclient import TestClient
 from app.agents.service import ReviewService
 from app.core import dependencies
 from app.core.config import MAX_UPLOAD_BYTES, Settings
-from app.core.dependencies import get_review_service, get_settings
+from app.core.daily_limit import DailyLimit
+from app.core.dependencies import get_daily_limit, get_review_service, get_settings
 from app.domain.review import (
     AuditResponse,
     ContractTerms,
@@ -259,6 +260,31 @@ def test_model_failure_reports_its_kind(policy_store, code, status):
     app.dependency_overrides.clear()
     _assert_error(response, status)
     assert response.json()["error"] == {"message": "Readable message.", "code": code}
+
+
+def test_daily_limit_stops_analyses_and_reports_why(client):
+    # One shared counter, as in the app (`get_daily_limit` is cached).
+    shared = DailyLimit(2, "America/Toronto")
+    app.dependency_overrides[get_daily_limit] = lambda: shared
+
+    first = client.post("/api/contracts/analyze?use_demo=true")
+    second = client.post("/api/contracts/analyze?use_demo=true")
+    third = client.post("/api/contracts/analyze?use_demo=true")
+
+    assert first.status_code == second.status_code == 200
+    _assert_error(third, 429)
+    assert third.json()["error"]["code"] == "daily_limit_reached"
+    assert "2 analyses" in third.json()["error"]["message"]
+
+
+def test_rejected_file_does_not_use_up_the_daily_limit(client, sample_contract):
+    shared = DailyLimit(1, "America/Toronto")
+    app.dependency_overrides[get_daily_limit] = lambda: shared
+
+    _assert_error(_upload(client, "notes.docx", b"x"), 415)
+    allowed = _upload(client, "contract.txt", sample_contract)
+
+    assert allowed.status_code == 200
 
 
 def test_unexpected_failure_hides_details(policy_store):

@@ -260,6 +260,29 @@ describe("App", () => {
     expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
   });
 
+  it("opens a modal when the daily analysis limit is reached", async () => {
+    stubApi(
+      jsonResponse(
+        {
+          error: {
+            message: "Today's limit of 10 analyses has been reached.",
+            code: "daily_limit_reached",
+          },
+        },
+        429,
+      ),
+    );
+    const user = userEvent.setup();
+    render(<App />);
+
+    await user.click(screen.getByRole("button", { name: /load sample/i }));
+
+    const dialog = await screen.findByRole("alertdialog", {
+      name: "Daily analysis limit reached",
+    });
+    expect(dialog).toHaveTextContent("limit of 10 analyses");
+  });
+
   it("does not open the quota modal for other failures", async () => {
     stubApi(
       jsonResponse(

@@ -24,3 +24,8 @@ class Settings(BaseSettings):
     sample_contract_path: Path = BACKEND_DIR / "data" / "sample_vendor_contract.txt"
     # Browser origins allowed to call the API (the Vite dev server).
     cors_origins: list[str] = ["http://localhost:5173"]
+    # Analyses allowed per day across all users; unset means no cap. Each one
+    # costs real money, so the hosted deployment sets it.
+    daily_analysis_limit: int | None = None
+    # Where "a day" starts and ends for that cap.
+    daily_limit_timezone: str = "America/Toronto"

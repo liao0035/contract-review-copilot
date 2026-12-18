@@ -10,8 +10,14 @@ const BASE_URL =
 
 export const MAX_UPLOAD_BYTES = 10 * 1024 * 1024;
 
-/** The server's name for a kind of failure, when it gives one. */
-export const QUOTA_EXCEEDED = "quota_exceeded";
+/**
+ * Failures the server names that deserve a modal, and the modal's title.
+ * Every other failure is only listed on its entry.
+ */
+export const NOTICE_TITLES: Record<string, string> = {
+  quota_exceeded: "Monthly API quota reached",
+  daily_limit_reached: "Daily analysis limit reached",
+};
 
 export class ApiError extends Error {
   readonly status: number;

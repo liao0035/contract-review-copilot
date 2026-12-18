@@ -9,7 +9,9 @@ from typing import Annotated
 from fastapi import Depends
 
 from app.agents.service import ReviewService
-from app.core.dependencies import get_review_service
+from app.core.daily_limit import DailyLimit
+from app.core.dependencies import get_daily_limit, get_review_service
+from app.core.errors import DailyLimitReachedError
 from app.domain.review import Approval, AuditCertificate, ReviewResult
 from app.ingestion.service import ingest
 from app.middleware.upload import Upload, get_upload
@@ -20,9 +22,15 @@ Service = Annotated[ReviewService, Depends(get_review_service)]
 
 # ANALYZE: redact the contract, run the agents, stop at the approval gate
 def analyze_contract(
-    upload: Annotated[Upload, Depends(get_upload)], service: Service
+    upload: Annotated[Upload, Depends(get_upload)],
+    service: Service,
+    daily_limit: Annotated[DailyLimit | None, Depends(get_daily_limit)],
 ) -> DataResponse[ReviewResult]:
     document = ingest(upload.filename, upload.data)
+    # After parsing, so a file that is rejected for free does not use up a try.
+    # Counted before the model runs: a failed attempt may still have cost money.
+    if daily_limit and not daily_limit.try_acquire():
+        raise DailyLimitReachedError(daily_limit.limit, daily_limit.timezone)
     return DataResponse(data=service.start(document))
 
 

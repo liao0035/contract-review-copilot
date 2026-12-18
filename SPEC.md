@@ -12,7 +12,7 @@ contract-review-copilot/
 │   ├── data/                     # Bundled with the backend so Azure can ship it
 │   │   ├── corporate_policy.md   # Mock legal policy
 │   │   └── sample_vendor_contract.txt
-│   ├── requirements.txt          # Used by the Azure source build (no Docker)
+│   ├── requirements.txt          # Installed into the Docker image for Azure
 │   ├── app/
 │   │   ├── main.py               # FastAPI entry point & CORS
 │   │   ├── models/schemas.py     # Pydantic models for API & Agent state
@@ -72,7 +72,7 @@ Implement a `StateGraph` with `MemorySaver` checkpointer to support Human-in-the
 
 ## 3. REST API Endpoints (FastAPI)
 
-Every success response is wrapped as `{"data": ...}` and every failure as `{"error": {"message": "..."}}`. When the AI model is the cause, `error` also has a `code`: `quota_exceeded` (HTTP 429, the usage quota is used up; the frontend opens a modal), `service_busy` (503), `invalid_credentials` (502) or `llm_failed` (502). The fields listed below are the contents of `data`.
+Every success response is wrapped as `{"data": ...}` and every failure as `{"error": {"message": "..."}}`. When the AI model is the cause, `error` also has a `code`: `quota_exceeded` (HTTP 429, the usage quota is used up; the frontend opens a modal), `service_busy` (503), `invalid_credentials` (502) or `llm_failed` (502). When `DAILY_ANALYSIS_LIMIT` is set and today's analyses are used up, analysis returns 429 with code `daily_limit_reached` (the day follows `DAILY_LIMIT_TIMEZONE`, default `America/Toronto`). The fields listed below are the contents of `data`.
 
 - `GET /api/health` -> Returns `{"status": "ok"}`.
 - `POST /api/contracts/analyze` -> Accepts PDF/TXT upload (or triggers pre-loaded demo contract via `?use_demo=true`). Runs LangGraph until HITL interrupt. Returns `thread_id`, `redacted_stats`, `sanitized_pages`, `extracted_terms`, `risks[]`, `draft_email`, and `status: "WAITING_FOR_APPROVAL"`.

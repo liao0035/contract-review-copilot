@@ -19,6 +19,8 @@ dependencies = [
     "python-multipart>=0.0.34",
     # tokenizers 1.0 removed enable_truncation, which chromadb's ONNX embedder calls.
     "tokenizers>=0.23,<1",
+    # Timezone data for the daily limit; slim Docker images may have none.
+    "tzdata",
     "uvicorn>=0.56",
 ]
 

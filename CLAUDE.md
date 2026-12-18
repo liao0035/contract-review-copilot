@@ -12,7 +12,7 @@ You are building **Enterprise Contract & Procurement Review Copilot**, an AI-pow
 - **Frontend**: React 18+, Vite, TypeScript, **Vanilla CSS (CSS Custom Properties / CSS Modules)**, Lucide React (icons). **DO NOT use Tailwind CSS, Bootstrap, or Material UI.**
 - **Backend**: Python 3.11+, FastAPI, Pydantic v2, PyMuPDF (`fitz`) for PDF extraction.
 - **AI Orchestration & RAG**: LangGraph (`StateGraph`), LangChain, OpenAI / Azure OpenAI SDK, ChromaDB (local persistent mode).
-- **Testing & Deployment**: `pytest` (backend), Azure Container Apps (backend) + Azure Static Web Apps (frontend), both deployed from the GitHub repo with GitHub Actions. **No Docker**: the backend is built from source by Azure. Add a Dockerfile only if the source build fails.
+- **Testing & Deployment**: `pytest` (backend), Azure Container Apps (backend) + Azure Static Web Apps (frontend), both deployed from the GitHub repo with GitHub Actions. The frontend deploys from GitHub Actions; the backend is a Docker image (`backend/Dockerfile`) built on the deployer's machine and pushed to Azure Container Registry, because Azure's source build did not work for this project. Docker is needed only for the deployer.
 
 ## 3. UI/UX & Design System (Vanilla CSS Variables)
 

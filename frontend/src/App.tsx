@@ -10,7 +10,7 @@ import type { ReviewItem } from "./types/review";
 import {
   ApiError,
   MAX_UPLOAD_BYTES,
-  QUOTA_EXCEEDED,
+  NOTICE_TITLES,
   analyzeFile,
   analyzeSample,
   deleteReview,
@@ -46,8 +46,11 @@ export default function App() {
   const [pendingDeletion, setPendingDeletion] = useState<ReviewItem | null>(
     null,
   );
-  // The server's explanation, while the "quota reached" modal is open.
-  const [quotaNotice, setQuotaNotice] = useState<string | null>(null);
+  // What the open notice modal says, if one is open.
+  const [notice, setNotice] = useState<{
+    title: string;
+    message: string;
+  } | null>(null);
   const nextId = useRef(1);
 
   const isAnalyzing = items.some((item) => item.status === "analyzing");
@@ -78,9 +81,11 @@ export default function App() {
       const error =
         caught instanceof Error ? caught.message : "Analysis failed.";
       // The entry still shows the failure; the modal makes sure it is seen.
-      if (caught instanceof ApiError && caught.code === QUOTA_EXCEEDED) {
-        setQuotaNotice(error);
-      }
+      const title =
+        caught instanceof ApiError && caught.code
+          ? NOTICE_TITLES[caught.code]
+          : undefined;
+      if (title) setNotice({ title, message: error });
       updateItem({ ...base, status: "failed", error });
     }
   };
@@ -161,11 +166,11 @@ export default function App() {
           onCancel={() => setPendingDeletion(null)}
         />
       )}
-      {quotaNotice && (
+      {notice && (
         <NoticeDialog
-          title="Monthly API quota reached"
-          message={quotaNotice}
-          onClose={() => setQuotaNotice(null)}
+          title={notice.title}
+          message={notice.message}
+          onClose={() => setNotice(null)}
         />
       )}
     </div>
