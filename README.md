@@ -3,6 +3,13 @@
 AI-assisted compliance and risk review of vendor contracts, with PII redaction
 before any model call and a mandatory human approval gate.
 
+**Live demo:** https://white-rock-08fc2830f.6.azurestaticapps.net — click
+"Load sample" to review a fictitious vendor contract. Each analysis calls a
+paid model, so the demo allows 10 analyses per day (Eastern Time) and a
+monthly budget; if a limit is reached the page says so. The first request after
+a quiet period can take a minute or two while the backend starts. Use only
+fictitious documents.
+
 **Status:** Deployed to Azure (frontend on Static Web Apps, backend on Container
 Apps). Automated tests use a fake model; the sample contract was also checked
 manually against Claude and, earlier, Gemini. Model output varies between runs.
