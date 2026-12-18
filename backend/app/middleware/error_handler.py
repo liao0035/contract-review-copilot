@@ -16,14 +16,26 @@ _DOMAIN_STATUS = {
     IngestionError: 422,
     UnknownReviewError: 404,
     NotAwaitingApprovalError: 409,
-    LLMError: 502,
+}
+
+# HTTP status for each kind of model failure (`LLMError.code`).
+_LLM_STATUS = {
+    "quota_exceeded": 429,
+    "service_busy": 503,
+    "invalid_credentials": 502,
+    "llm_failed": 502,
 }
 
 
-def error_response(status: int, message: str, headers: dict | None = None) -> JSONResponse:
-    return JSONResponse(
-        {"error": {"message": message}}, status_code=status, headers=headers
-    )
+def error_response(
+    status: int,
+    message: str,
+    headers: dict | None = None,
+    code: str | None = None,
+) -> JSONResponse:
+    """`code`, when given, names the kind of failure for the frontend."""
+    error = {"message": message} if code is None else {"message": message, "code": code}
+    return JSONResponse({"error": error}, status_code=status, headers=headers)
 
 
 def _handle_domain(_request: Request, error: Exception) -> JSONResponse:
@@ -31,6 +43,11 @@ def _handle_domain(_request: Request, error: Exception) -> JSONResponse:
         _DOMAIN_STATUS[cls] for cls in type(error).__mro__ if cls in _DOMAIN_STATUS
     )
     return error_response(status, str(error))
+
+
+def _handle_llm(_request: Request, error: LLMError) -> JSONResponse:
+    status = _LLM_STATUS.get(error.code, 502)
+    return error_response(status, str(error), code=error.code)
 
 
 def _handle_api(_request: Request, error: ApiError) -> JSONResponse:
@@ -59,6 +76,7 @@ def _handle_unexpected(_request: Request, _exception: Exception) -> JSONResponse
 def register_error_handlers(app: FastAPI) -> None:
     for exception_class in _DOMAIN_STATUS:
         app.add_exception_handler(exception_class, _handle_domain)
+    app.add_exception_handler(LLMError, _handle_llm)
     app.add_exception_handler(ApiError, _handle_api)
     app.add_exception_handler(HTTPException, _handle_http)
     app.add_exception_handler(RequestValidationError, _handle_validation)

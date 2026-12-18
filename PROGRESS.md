@@ -14,23 +14,27 @@
 | 4    | 網頁介面（React + Vanilla CSS）              | ✅ 完成   | `4b920f0` |
 | 5    | 部署到 Azure（不用 Docker）、README 完稿     | 🔄 進行中 |           |
 
-目前自動測試：後端 116 個、前端 22 個全部通過（使用假的 AI，不需金鑰、不花錢）。
+目前自動測試：後端 128 個、前端 26 個全部通過（使用假的 AI，不需金鑰、不花錢）。
 
 ## 下一步
 
-- [ ] Claude 額度約 $2.6（單次審查約 $0.05，自動儲值關閉，與 Claude Code 共用），展示前保留幾次
+- [ ] Claude 額度約 $2.2（單次審查約 $0.05，自動儲值關閉，與 Claude Code 共用；2026-12-18 螢幕截圖為 $2.28），展示前保留幾次
 - [x] Phase 5：政策檔與範例合約搬到 `backend/data/`、新增 `backend/requirements.txt`
 - [x] Phase 5：Azure 帳號、`az` 已安裝並登入；Resource Group `rg-contract-copilot`、Environment `cae-contract-copilot` 已建立
 - [x] Phase 5：後端已部署到 Azure Container Apps：`https://ca-contract-api.delightfuldesert-e5986048.canadacentral.azurecontainerapps.io`（`/api/health` 回 200；映像 `ca-contract-api:v1`、Registry `caf95883ed4facr`、managed identity `id-contract-api`、min 0 / max 1）
 - [x] Phase 5：後端 `LLM_API_KEY`（Container App secret `llm-api-key`）、`LLM_BASE_URL`、`LLM_MODEL` 已設定；新版本 `ca-contract-api--0000001` 啟動後 `/api/health` 回 200（冷啟動約 22 秒）。尚未實際跑一次 analyze，要等前端建好後整條流程一起測
 - [x] Phase 5：免 Dockerfile 的原始碼建置失敗（buildpacks 只試 .NET、ACR Tasks 被免費訂閱擋住），改走 Dockerfile 備案：`backend/Dockerfile`、`.dockerignore` 已建立並 push（commit `7838b65`），映像用 `linux/amd64` 在本機建置後推到 Registry `caf95883ed4facr`；Docker 只有部署者的 Mac 需要
-- [ ] Phase 5：**待撤銷** GitHub 對 Azure CLI 的 OAuth 授權（建立 Static Web App 時授權了所有公開與私有 repo、webhook Admin、workflow 寫入；只需用一次）：GitHub Settings → Applications → Authorized OAuth Apps → `Azure CLI` → Revoke；撤銷後用一次小 push 確認前端部署仍正常
+- [x] Phase 5：GitHub 對 Azure CLI 的 OAuth 授權已撤銷（使用者回報）；**待用下一次 push 確認前端自動部署仍正常**
 - [x] Phase 5：前端 Static Web App 已建立：`https://white-rock-08fc2830f.6.azurestaticapps.net`（Free、eastus2；workflow 由 Azure 產生）；後端 `CORS_ORIGINS` 已設為此網址並驗證
 - [x] Phase 5：workflow 已加 `VITE_API_BASE_URL`，已 push（`5b915ab`），線上 bundle 已含後端網址
 - [x] Phase 5：第一次在雲端 analyze 失敗，原因是 `tokenizers` 1.0.0 移除了 ChromaDB 用的 `enable_truncation`；已在 `requirements.txt`、`pyproject.toml` 限制 `tokenizers>=0.23,<1`，映像 `v2` 已推到 Registry 並部署（**程式碼修改尚未 commit**）
 - [x] Phase 5：雲端整條流程已通過（使用者回報分析成功；金鑰在雲端可用、無 CORS 問題）
-- [ ] Phase 5：commit 並 push `tokenizers` 限制（`requirements.txt`、`pyproject.toml`）
-- [ ] Phase 5：額度保護尚未決定（公開網址任何人都能觸發分析，每次約 $0.05）；分享網址給面試官前要處理
+- [x] Phase 5：`tokenizers` 限制已 commit 並 push（`d070fa4`）
+- [x] Phase 5：額度保護 A 已完成：專用 workspace `contract-review-copilot`（每月上限 $2.00）＋專用金鑰（30 天到期），已寫入 Azure secret 並重啟；本機 `.env` 也是這支金鑰。金鑰到期（約 2027-01-17）後分析會回 401，需重建並更新本機與 Azure
+- [x] Phase 5：舊金鑰已在 Console 停用（disable）；停用後在雲端網址跑一次分析成功（使用者回報），證明雲端用的是新金鑰
+- [ ] Phase 5：在 Console 的 Usage 確認花費記在 workspace `contract-review-copilot`；觀察一兩天沒問題後，把已停用的舊金鑰刪除
+- [ ] Phase 5：**額度用完 modal ＋ 分類錯誤訊息已寫好、測試通過，但尚未 commit、尚未部署**（後端要重建映像 `v3` 推 Registry 並更新 Container App；前端 push 後自動部署）。判斷「額度用完」的規則**沒有用真實錯誤驗證**（Console 上限欄位只收整數，無法低成本觸發）：第一次真的遇到時看後端 log 的 `LLM request failed: kind=... status=... type=... code=...`，必要時修正 `backend/app/llm/client.py` 的 `_looks_like_quota_error`
+- [ ] Phase 5：額度保護 B（後端每日分析次數上限）尚未決定是否做
 - [ ] Phase 5：後端自動部署（GitHub Actions：建映像 → 推 Registry → 更新 Container App）為選配，手動部署已可用
 - [ ] Phase 5：README 完稿（寫明後端縮到零：冷啟動慢、待核准項目會消失）
 

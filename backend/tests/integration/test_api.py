@@ -239,6 +239,28 @@ def test_model_failure_is_a_bad_gateway(policy_store):
     _assert_error(response, 502)
 
 
+@pytest.mark.parametrize(
+    ("code", "status"),
+    [
+        ("quota_exceeded", 429),
+        ("service_busy", 503),
+        ("invalid_credentials", 502),
+    ],
+)
+def test_model_failure_reports_its_kind(policy_store, code, status):
+    class KindLLM:
+        def complete(self, **_kwargs):
+            raise LLMError("Readable message.", code)
+
+    client = _client(ReviewService(KindLLM(), policy_store))
+
+    response = client.post("/api/contracts/analyze?use_demo=true")
+
+    app.dependency_overrides.clear()
+    _assert_error(response, status)
+    assert response.json()["error"] == {"message": "Readable message.", "code": code}
+
+
 def test_unexpected_failure_hides_details(policy_store):
     # A FakeLLM with no canned responses raises KeyError.
     client = _client(ReviewService(FakeLLM({}), policy_store))

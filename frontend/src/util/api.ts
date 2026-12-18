@@ -10,13 +10,18 @@ const BASE_URL =
 
 export const MAX_UPLOAD_BYTES = 10 * 1024 * 1024;
 
+/** The server's name for a kind of failure, when it gives one. */
+export const QUOTA_EXCEEDED = "quota_exceeded";
+
 export class ApiError extends Error {
   readonly status: number;
+  readonly code: string | null;
 
-  constructor(message: string, status: number) {
+  constructor(message: string, status: number, code: string | null = null) {
     super(message);
     this.name = "ApiError";
     this.status = status;
+    this.code = code;
   }
 }
 
@@ -39,6 +44,7 @@ async function request<T>(path: string, init: RequestInit): Promise<T> {
       body?.error?.message ??
         "The review service returned an invalid response.",
       response.status,
+      body?.error?.code ?? null,
     );
   }
   return body.data as T;

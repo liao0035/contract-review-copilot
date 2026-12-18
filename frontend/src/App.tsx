@@ -2,12 +2,15 @@ import { useRef, useState } from "react";
 import styles from "./App.module.css";
 import ConfirmDialog from "./components/ConfirmDialog";
 import Header from "./components/Header";
+import NoticeDialog from "./components/NoticeDialog";
 import ReviewDrawer from "./components/ReviewDrawer";
 import ReviewWorkspace from "./components/ReviewWorkspace";
 import type { ReviewResult } from "./types/contract";
 import type { ReviewItem } from "./types/review";
 import {
+  ApiError,
   MAX_UPLOAD_BYTES,
+  QUOTA_EXCEEDED,
   analyzeFile,
   analyzeSample,
   deleteReview,
@@ -43,6 +46,8 @@ export default function App() {
   const [pendingDeletion, setPendingDeletion] = useState<ReviewItem | null>(
     null,
   );
+  // The server's explanation, while the "quota reached" modal is open.
+  const [quotaNotice, setQuotaNotice] = useState<string | null>(null);
   const nextId = useRef(1);
 
   const isAnalyzing = items.some((item) => item.status === "analyzing");
@@ -72,6 +77,10 @@ export default function App() {
     } catch (caught) {
       const error =
         caught instanceof Error ? caught.message : "Analysis failed.";
+      // The entry still shows the failure; the modal makes sure it is seen.
+      if (caught instanceof ApiError && caught.code === QUOTA_EXCEEDED) {
+        setQuotaNotice(error);
+      }
       updateItem({ ...base, status: "failed", error });
     }
   };
@@ -150,6 +159,13 @@ export default function App() {
             setPendingDeletion(null);
           }}
           onCancel={() => setPendingDeletion(null)}
+        />
+      )}
+      {quotaNotice && (
+        <NoticeDialog
+          title="Monthly API quota reached"
+          message={quotaNotice}
+          onClose={() => setQuotaNotice(null)}
         />
       )}
     </div>

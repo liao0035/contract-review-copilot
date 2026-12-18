@@ -1,5 +1,6 @@
 from types import SimpleNamespace
 
+import httpx
 import openai
 import pytest
 from pydantic import BaseModel
@@ -52,6 +53,65 @@ def test_provider_errors_are_wrapped_without_contract_text():
     with pytest.raises(LLMError) as error:
         llm.complete(system="s", user="SECRET CLAUSE", schema=Answer)
     assert "SECRET" not in str(error.value)
+
+
+def _status_error(error_class, status, message="provider text", headers=None):
+    request = httpx.Request("POST", "http://x/v1/chat/completions")
+    response = httpx.Response(status, headers=headers or {}, request=request)
+    return error_class(message, response=response, body=None)
+
+
+@pytest.mark.parametrize(
+    ("error", "code"),
+    [
+        # A spend-cap 429 carries no retry-after header.
+        (_status_error(openai.RateLimitError, 429), "quota_exceeded"),
+        (
+            _status_error(
+                openai.BadRequestError, 400, "Workspace spend limit reached"
+            ),
+            "quota_exceeded",
+        ),
+        (
+            _status_error(
+                openai.BadRequestError, 400, "Your credit balance is too low"
+            ),
+            "quota_exceeded",
+        ),
+        # A plain rate limit says when to come back.
+        (
+            _status_error(
+                openai.RateLimitError,
+                429,
+                "Rate limit exceeded",
+                headers={"retry-after": "5"},
+            ),
+            "service_busy",
+        ),
+        (_status_error(openai.InternalServerError, 500), "service_busy"),
+        (
+            openai.APITimeoutError(httpx.Request("POST", "http://x/")),
+            "service_busy",
+        ),
+        (_status_error(openai.AuthenticationError, 401), "invalid_credentials"),
+        (_status_error(openai.PermissionDeniedError, 403), "invalid_credentials"),
+        (_status_error(openai.BadRequestError, 400, "Invalid schema"), "llm_failed"),
+    ],
+)
+def test_provider_failures_are_classified(error, code, caplog):
+    def parse(**_):
+        raise error
+
+    llm = OpenAICompatibleLLM(model="m", client=_client(parse))
+
+    with pytest.raises(LLMError) as raised:
+        llm.complete(system="s", user="u", schema=Answer)
+
+    assert raised.value.code == code
+    # Neither the reviewer's message nor the log may carry the provider's text.
+    assert "provider text" not in str(raised.value)
+    assert "provider text" not in caplog.text
+    assert f"kind={code}" in caplog.text
 
 
 def _settings(**values):

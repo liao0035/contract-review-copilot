@@ -23,6 +23,26 @@ describe("api", () => {
     });
   });
 
+  it("exposes the kind of failure the server reports", async () => {
+    stubFetch(async () =>
+      jsonResponse(
+        { error: { message: "Used up.", code: "quota_exceeded" } },
+        429,
+      ),
+    );
+
+    await expect(analyzeSample()).rejects.toMatchObject({
+      status: 429,
+      code: "quota_exceeded",
+    });
+  });
+
+  it("has no failure kind when the server gives none", async () => {
+    stubFetch(async () => jsonResponse({ error: { message: "Nope." } }, 502));
+
+    await expect(analyzeSample()).rejects.toMatchObject({ code: null });
+  });
+
   it("deletes a review with an empty data envelope", async () => {
     const fetchMock = vi.fn(async () => jsonResponse({ data: null }));
     vi.stubGlobal("fetch", fetchMock);

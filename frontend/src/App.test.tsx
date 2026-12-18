@@ -1,4 +1,10 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import {
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import App from "./App";
@@ -232,6 +238,42 @@ describe("App", () => {
       `/api/contracts/${review.thread_id}`,
     );
     expect(fetchMock.mock.calls[1]![1]).toMatchObject({ method: "DELETE" });
+  });
+
+  it("opens a modal when the monthly API quota is used up", async () => {
+    stubApi(
+      jsonResponse(
+        { error: { message: "Quota used up.", code: "quota_exceeded" } },
+        429,
+      ),
+    );
+    const user = userEvent.setup();
+    render(<App />);
+
+    await user.click(screen.getByRole("button", { name: /load sample/i }));
+
+    const dialog = await screen.findByRole("alertdialog", {
+      name: "Monthly API quota reached",
+    });
+    expect(dialog).toHaveTextContent("Quota used up.");
+    await user.click(within(dialog).getByRole("button", { name: "OK" }));
+    expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
+  });
+
+  it("does not open the quota modal for other failures", async () => {
+    stubApi(
+      jsonResponse(
+        { error: { message: "Service is busy.", code: "service_busy" } },
+        503,
+      ),
+    );
+    const user = userEvent.setup();
+    render(<App />);
+
+    await user.click(screen.getByRole("button", { name: /load sample/i }));
+
+    expect(await screen.findByText("Service is busy.")).toBeInTheDocument();
+    expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
   });
 
   it("still clears the list when the server cannot delete", async () => {
