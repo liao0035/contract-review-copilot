@@ -1,6 +1,6 @@
 # 開發進度
 
-最後更新：2026-12-15　｜　截止日：2026-12-18（原為 12-16）
+最後更新：2026-12-18　｜　截止日：2026-12-18（原為 12-16）
 
 每日工作紀錄請看 `WORKLOG.md`。
 
@@ -21,7 +21,9 @@
 - [ ] Claude 額度約 $2.6（單次審查約 $0.05，自動儲值關閉，與 Claude Code 共用），展示前保留幾次
 - [x] Phase 5：政策檔與範例合約搬到 `backend/data/`、新增 `backend/requirements.txt`
 - [x] Phase 5：Azure 帳號、`az` 已安裝並登入；Resource Group `rg-contract-copilot`、Environment `cae-contract-copilot` 已建立
-- [ ] Phase 5：commit 後，從 git 匯出的乾淨副本用 `az containerapp up --source` 部署後端（`ca-contract-api`、port 8080），再 `update` 設 `--max-replicas 1` 與環境變數；待確認 Python buildpack 的 FastAPI 啟動指令、Container Registry 費用
+- [x] Phase 5：後端已部署到 Azure Container Apps：`https://ca-contract-api.delightfuldesert-e5986048.canadacentral.azurecontainerapps.io`（`/api/health` 回 200；映像 `ca-contract-api:v1`、Registry `caf95883ed4facr`、managed identity `id-contract-api`、min 0 / max 1）
+- [x] Phase 5：後端 `LLM_API_KEY`（Container App secret `llm-api-key`）、`LLM_BASE_URL`、`LLM_MODEL` 已設定；新版本 `ca-contract-api--0000001` 啟動後 `/api/health` 回 200（冷啟動約 22 秒）。尚未實際跑一次 analyze，要等前端建好後整條流程一起測
+- [x] Phase 5：免 Dockerfile 的原始碼建置失敗（buildpacks 只試 .NET、ACR Tasks 被免費訂閱擋住），改走 Dockerfile 備案：`backend/Dockerfile`、`.dockerignore` 已建立（**尚未 commit**），映像用 `linux/amd64` 在本機建置後推到 Registry `caf95883ed4facr`；Docker 只有部署者的 Mac 需要
 - [ ] Phase 5：建立 Static Web App `swa-contract-copilot`，並補 GitHub Actions 工作流程
 - [ ] Phase 5：部署時設定前端 `VITE_API_BASE_URL` 與後端 `CORS_ORIGINS`
 - [ ] Phase 5：README 完稿（寫明後端縮到零：冷啟動慢、待核准項目會消失）
